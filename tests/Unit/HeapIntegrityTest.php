@@ -16,6 +16,7 @@ use Cycle\Testing\Database\Schema\TableBuilder;
 use Cycle\Testing\ORM\HeapIntegrity;
 use Cycle\Testing\ORM\Memory;
 use Cycle\Testing\Tests\Fixtures\FailingMapper;
+use Cycle\Testing\Tests\Fixtures\Note;
 use Cycle\Testing\Tests\Fixtures\RenamingMapper;
 use Cycle\Testing\Tests\Fixtures\ShadowingEntity;
 use Cycle\Testing\Tests\Fixtures\TypedEntity;
@@ -201,6 +202,27 @@ final class HeapIntegrityTest
         Assert::same($violations, []);
     }
 
+    public function readonlyFieldsOfRoleGivenByAliasAreSkipped(): void
+    {
+        $orm = self::relationOrm();
+
+        $violations = HeapIntegrity::entityViolations($orm, Note::class, ['slug' => 'a'], ['slug' => 'b'], []);
+
+        Assert::same($violations, []);
+    }
+
+    public function readonlyFieldChangedInSavedEntityIsNotReported(): void
+    {
+        $schema = UserSchema::schema();
+        # 21 is `SchemaInterface::READONLY_FIELDS` of the ORM versions that define it.
+        $schema['user'][21] = ['email'];
+        [$orm, $user] = self::savedUser($schema);
+        $user->email = 'changed@example.com';
+        $user->balance = 10.0;
+
+        Assert::same(HeapIntegrity::violations($orm), ['Entity and State are not in sync `user`.`balance`']);
+    }
+
     public function relationMissingFromSchemaIsReported(): void
     {
         $orm = self::relationOrm();
@@ -373,8 +395,8 @@ final class HeapIntegrityTest
 
     /**
      * An ORM whose schema is only read, never queried: `post` has a belongs-to, a has-many and an embedded
-     * relation, `child` inherits them, `bare` defines no relations at all; `frozen` has a readonly `slug`
-     * that `frozenChild` inherits.
+     * relation, `child` inherits them, `bare` defines no relations at all; `frozen`, aliased by its entity
+     * class, has a readonly `slug` that `frozenChild` inherits.
      */
     private static function relationOrm(): ORMInterface
     {
@@ -405,7 +427,7 @@ final class HeapIntegrityTest
             'child' => $role('child') + [S::PARENT => 'post', S::RELATIONS => []],
             'bare' => $role('bare'),
             # 21 is `SchemaInterface::READONLY_FIELDS` of the ORM versions that define it.
-            'frozen' => $role('frozen') + [S::RELATIONS => [], 21 => ['slug']],
+            'frozen' => [S::ENTITY => Note::class] + $role('frozen') + [S::RELATIONS => [], 21 => ['slug']],
             'frozenChild' => $role('frozenChild') + [S::PARENT => 'frozen', S::RELATIONS => []],
         ]);
     }
