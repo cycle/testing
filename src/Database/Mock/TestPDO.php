@@ -13,11 +13,11 @@ class TestPDO implements PDOInterface
     private \PDO $pdo;
     private int $exceptionOnTransactionBegin;
 
-    /** @var \Closure(\PDOStatement $\pdo, ?array $params): bool|null */
+    /** @var \Closure(\PDOStatement $statement, ?array $params): bool|null */
     private ?\Closure $queryCallback;
 
     /**
-     * @param \Closure(\PDOStatement $\pdo, ?array $params): bool|null $queryCallback
+     * @param \Closure(\PDOStatement $statement, ?array $params): bool|null $queryCallback
      */
     public function __construct(\PDO $pdo, int &$exceptionOnTransactionBegin, ?\Closure $queryCallback)
     {
