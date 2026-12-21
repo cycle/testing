@@ -183,6 +183,24 @@ final class HeapIntegrityTest
         Assert::same($violations, ['Entity and State are not in sync `post`.`title`']);
     }
 
+    public function readonlyFieldsAreSkipped(): void
+    {
+        $orm = self::relationOrm();
+
+        $violations = HeapIntegrity::entityViolations($orm, 'frozen', ['id' => 1, 'slug' => 'a'], ['id' => 2, 'slug' => 'b'], []);
+
+        Assert::same($violations, ['Entity and State are not in sync `frozen`.`id`']);
+    }
+
+    public function readonlyFieldsOfParentRolesAreSkipped(): void
+    {
+        $orm = self::relationOrm();
+
+        $violations = HeapIntegrity::entityViolations($orm, 'frozenChild', ['slug' => 'a'], ['slug' => 'b'], []);
+
+        Assert::same($violations, []);
+    }
+
     public function relationMissingFromSchemaIsReported(): void
     {
         $orm = self::relationOrm();
@@ -355,7 +373,8 @@ final class HeapIntegrityTest
 
     /**
      * An ORM whose schema is only read, never queried: `post` has a belongs-to, a has-many and an embedded
-     * relation, `child` inherits them, `bare` defines no relations at all.
+     * relation, `child` inherits them, `bare` defines no relations at all; `frozen` has a readonly `slug`
+     * that `frozenChild` inherits.
      */
     private static function relationOrm(): ORMInterface
     {
@@ -385,6 +404,9 @@ final class HeapIntegrityTest
             ]],
             'child' => $role('child') + [S::PARENT => 'post', S::RELATIONS => []],
             'bare' => $role('bare'),
+            # 21 is `SchemaInterface::READONLY_FIELDS` of the ORM versions that define it.
+            'frozen' => $role('frozen') + [S::RELATIONS => [], 21 => ['slug']],
+            'frozenChild' => $role('frozenChild') + [S::PARENT => 'frozen', S::RELATIONS => []],
         ]);
     }
 

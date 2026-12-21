@@ -21,6 +21,12 @@ use Doctrine\Common\Collections\Collection;
 final class HeapIntegrity
 {
     /**
+     * `SchemaInterface::READONLY_FIELDS`. A literal, as the ORM versions without the constant are supported:
+     * their schemas don't define the key, so no field is skipped.
+     */
+    private const READONLY_FIELDS = 21;
+
+    /**
      * @return list<string> One message per mismatch; empty when the heap is in sync.
      */
     public static function violations(ORMInterface $orm): array
@@ -62,7 +68,13 @@ final class HeapIntegrity
         array $relations,
     ): array {
         $violations = [];
+        $readonly = self::readonlyFields($orm, $role);
         foreach ($entity as $name => $eValue) {
+            # The ORM neither tracks nor writes a readonly field of a stored entity: its value may differ.
+            if (isset($readonly[$name])) {
+                continue;
+            }
+
             if (\array_key_exists($name, $state)) {
                 self::equals($eValue, $state[$name])
                     or $violations[] = "Entity and State are not in sync `{$role}`.`{$name}`";
@@ -137,6 +149,22 @@ final class HeapIntegrity
         }
 
         return $values;
+    }
+
+    /**
+     * @return array<string, true> Readonly fields of the role and of its parents.
+     */
+    private static function readonlyFields(ORMInterface $orm, string $role): array
+    {
+        $schema = $orm->getSchema();
+        $result = [];
+        for ($parent = $role; $parent; $parent = $schema->define($parent, SchemaInterface::PARENT)) {
+            foreach ((array) $schema->define($parent, self::READONLY_FIELDS) as $field) {
+                $result[$field] = true;
+            }
+        }
+
+        return $result;
     }
 
     private static function findRelation(ORMInterface $orm, string $role, string $name): ?array
