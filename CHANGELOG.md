@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/cycle/testing/compare/0.1.2...0.1.3) (2026-12-21)
+
+
+### Features
+
+* **orm:** skip readonly fields in the heap integrity check ([#28](https://github.com/cycle/testing/issues/28)) ([66294e8](https://github.com/cycle/testing/commit/66294e84d553aa971a6340a8da7f51e4e5cce762))
+
 ## [0.1.2](https://github.com/cycle/testing/compare/0.1.1...0.1.2) (2026-11-20)
 
 
