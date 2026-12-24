@@ -96,8 +96,42 @@ final class QueryLogTest
         }, ['elapsed' => 0.1]);
         $log->info('Begin transaction');
 
-        Assert::same($forward->lines, ["SELECT 1\n", "Begin transaction\n"]);
+        Assert::same($forward->lines, ['SELECT 1', 'Begin transaction']);
         Assert::same($log->queries(), ['SELECT 1']);
+    }
+
+    public function forwardsNoticesSeparatelyAsDebugUnlessSevere(): void
+    {
+        $queries = self::recorder();
+        $notices = self::recorder();
+        $log = new QueryLog();
+        $log->forwardTo($queries, $notices);
+
+        $log->info('SELECT 1', ['elapsed' => 0.1]);
+        $log->error('SELECT broken', ['elapsed' => 0.1]);
+        $log->info('Begin transaction');
+        $log->warning('Transaction level is already 0');
+        $log->alert('syntax error');
+
+        Assert::same($queries->lines, ['info: SELECT 1', 'error: SELECT broken']);
+        Assert::same($notices->lines, [
+            'debug: Begin transaction',
+            'warning: Transaction level is already 0',
+            'alert: syntax error',
+        ]);
+    }
+
+    private static function recorder(): AbstractLogger
+    {
+        return new class extends AbstractLogger {
+            /** @var list<string> */
+            public array $lines = [];
+
+            public function log($level, string|\Stringable $message, array $context = []): void
+            {
+                $this->lines[] = "{$level}: {$message}";
+            }
+        };
     }
 
     public function postgresCatalogQueriesAreNotCounted(): void

@@ -67,7 +67,10 @@ final class DatabaseInterceptor implements TestSuiteRunInterceptor, TestCaseRunI
     public function runTestSuite(SuiteInfo $info, callable $next): SuiteResult
     {
         Current::$pool = $this->pool;
-        $this->pool->queryLog->forwardTo($this->messenger->channel('query.sql'));
+        $this->pool->queryLog->forwardTo(
+            $this->messenger->channel('query.sql/ct'),
+            $this->messenger->channel('query.sql/nt'),
+        );
         $this->unavailable = $this->probe();
 
         if ($this->unavailable === null) {

@@ -56,7 +56,7 @@ A driver whose server is down is checked once per suite and its tests are report
 `DB_REQUIRED=1`, which turns that into a failure. Ports, credentials and images come from
 `vendor/cycle/testing/resources/docker/.env`; any exported `DB_*` variable overrides them. Add `--json` when
 you parse the result. A test's SQL is in the `query.sql` channel: printed with a failed test's output, and for
-every test in the HTML report (`--log-html`).
+every test in the HTML report (`--log-html`). Transaction and savepoint notices there are `debug`.
 
 ## Writing a database test
 
