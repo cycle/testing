@@ -121,19 +121,6 @@ final class QueryLogTest
         ]);
     }
 
-    private static function recorder(): AbstractLogger
-    {
-        return new class extends AbstractLogger {
-            /** @var list<string> */
-            public array $lines = [];
-
-            public function log($level, string|\Stringable $message, array $context = []): void
-            {
-                $this->lines[] = "{$level}: {$message}";
-            }
-        };
-    }
-
     public function postgresCatalogQueriesAreNotCounted(): void
     {
         $log = new QueryLog();
@@ -154,5 +141,18 @@ final class QueryLogTest
         $count = QueryAssert::reads(1, static fn(): int => $db->table('t')->count(), $log);
 
         Assert::same($count, 1);
+    }
+
+    private static function recorder(): AbstractLogger
+    {
+        return new class extends AbstractLogger {
+            /** @var list<string> */
+            public array $lines = [];
+
+            public function log($level, string|\Stringable $message, array $context = []): void
+            {
+                $this->lines[] = "{$level}: {$message}";
+            }
+        };
     }
 }
