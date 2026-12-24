@@ -6,6 +6,7 @@ namespace Cycle\Testing\Database;
 
 use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
+use Psr\Log\LogLevel;
 
 /**
  * PSR-3 logger attached to every pooled driver: counts and records the executed queries.
@@ -14,8 +15,10 @@ use Psr\Log\LoggerInterface;
  * statements and not for transaction notices. `INSERT`, `UPDATE` and `DELETE` are writes; everything else is
  * a read, except Postgres catalog introspection, which the driver runs on its own.
  *
- * Messages are forwarded to {@see self::forwardTo()} (the Testo `query.sql` channel, which attaches them to
- * the running test's report).
+ * Messages are forwarded to {@see self::forwardTo()}: the harness sends queries to `query.sql/ct` and the
+ * driver's notices (transactions, savepoints, insert IDs) to `query.sql/nt`, which attach them to the running
+ * test's report. Queries run inside {@see self::asNotices()} go out as notices too. Notices below `warning`
+ * are forwarded as `debug`.
  */
 final class QueryLog extends AbstractLogger
 {
@@ -27,23 +30,54 @@ final class QueryLog extends AbstractLogger
     /** @var list<string> */
     private array $queries = [];
 
-    private ?LoggerInterface $forward = null;
+    private ?LoggerInterface $forwardQueries = null;
+    private ?LoggerInterface $forwardNotices = null;
 
-    public function forwardTo(?LoggerInterface $logger): void
+    /** Depth of the {@see self::asNotices()} calls in progress. */
+    private int $notices = 0;
+
+    /**
+     * @param LoggerInterface|null $notices Receives the messages without `elapsed`; `$queries` does when null.
+     */
+    public function forwardTo(?LoggerInterface $queries, ?LoggerInterface $notices = null): void
     {
-        $this->forward = $logger;
+        $this->forwardQueries = $queries;
+        $this->forwardNotices = $notices ?? $queries;
+    }
+
+    /**
+     * Run the callback with its queries forwarded as notices: the harness's own setup and cleanup.
+     *
+     * The queries are still counted and recorded.
+     *
+     * @template T
+     * @param callable(): T $callback
+     * @return T
+     */
+    public function asNotices(callable $callback): mixed
+    {
+        ++$this->notices;
+        try {
+            return $callback();
+        } finally {
+            --$this->notices;
+        }
     }
 
     #[\Override]
     public function log($level, string|\Stringable $message, array $context = []): void
     {
         $message = (string) $message;
-        $this->forward?->log($level, $message . "\n", $context);
-
         // A cached statement can run within one microtime() tick, so `elapsed` may be 0.0.
         if (!\array_key_exists('elapsed', $context)) {
+            $this->forwardNotices?->log(self::isSevere($level) ? $level : LogLevel::DEBUG, $message, $context);
+
             return;
         }
+
+        $this->notices > 0
+            ? $this->forwardNotices?->log(self::isSevere($level) ? $level : LogLevel::DEBUG, $message, $context)
+            : $this->forwardQueries?->log($level, $message, $context);
 
         $sql = \strtolower(\ltrim($message));
         if (\str_starts_with($sql, 'insert') || \str_starts_with($sql, 'update') || \str_starts_with($sql, 'delete')) {
@@ -140,6 +174,17 @@ final class QueryLog extends AbstractLogger
             'writes' => $this->writes - $writes,
             'queries' => \array_slice($this->queries, $offset),
         ];
+    }
+
+    private static function isSevere(mixed $level): bool
+    {
+        return \in_array($level, [
+            LogLevel::EMERGENCY,
+            LogLevel::ALERT,
+            LogLevel::CRITICAL,
+            LogLevel::ERROR,
+            LogLevel::WARNING,
+        ], true);
     }
 
     private static function isPostgresIntrospection(string $sql): bool

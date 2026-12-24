@@ -67,13 +67,19 @@ final class DatabaseInterceptor implements TestSuiteRunInterceptor, TestCaseRunI
     public function runTestSuite(SuiteInfo $info, callable $next): SuiteResult
     {
         Current::$pool = $this->pool;
-        $this->pool->queryLog->forwardTo($this->messenger->channel('query.sql'));
+        $this->pool->queryLog->forwardTo(
+            $this->messenger->channel('query.sql/ct'),
+            $this->messenger->channel('query.sql/nt'),
+        );
         $this->unavailable = $this->probe();
 
         if ($this->unavailable === null) {
             try {
                 $this->pool->isMemory() or $this->purge();
-                $this->prepare === null or ($this->prepare)(new DatabaseContext($this->pool->driver, $this->pool));
+                $prepare = $this->prepare;
+                $prepare === null or $this->pool->queryLog->asNotices(
+                    fn() => $prepare(new DatabaseContext($this->pool->driver, $this->pool)),
+                );
             } catch (\Throwable $e) {
                 $this->unavailable = \sprintf('Preparing the %s database failed: %s', $this->pool->driver->name, $e->getMessage());
             }
@@ -185,9 +191,11 @@ final class DatabaseInterceptor implements TestSuiteRunInterceptor, TestCaseRunI
     private function purge(): void
     {
         $this->rollbackAll();
-        foreach (self::connections(new DatabaseContext($this->pool->driver, $this->pool)) as $driver) {
-            Purger::dropTables($driver);
-        }
+        $this->pool->queryLog->asNotices(function (): void {
+            foreach (self::connections(new DatabaseContext($this->pool->driver, $this->pool)) as $driver) {
+                Purger::dropTables($driver);
+            }
+        });
 
         # Variants from `db()` share the server, so their caches of the dropped tables are stale too.
         foreach ($this->pool->drivers() as $driver) {

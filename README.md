@@ -161,7 +161,9 @@ it and the harness reads connection defaults from it. Exported variables overrid
 The password is `YourStrong!Passw0rd` for every server.
 
 A test's SQL goes to the Testo `query.sql` channel: it is printed with a failed test's output and kept for
-every test in the HTML report (`vendor/bin/testo --log-html`).
+every test in the HTML report (`vendor/bin/testo --log-html`). The driver's notices (transactions, savepoints,
+insert IDs) and the harness's own queries (dropping tables, the suite's `prepare`, building the ORM schema) go
+there at the `debug` level, warnings and errors keep theirs.
 
 ## What is inside
 
