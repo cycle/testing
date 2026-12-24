@@ -50,11 +50,14 @@ final class SchemaCompiler
     ): array {
         $classes instanceof ClassesInterface or $classes = new ClassList(...$classes);
 
-        return (new Compiler())->compile(
+        /** @var array<non-empty-string, array<int, mixed>> $schema Compiler::compile() keys the definitions by role. */
+        $schema = (new Compiler())->compile(
             new Registry($dbal),
             $generators ?? self::defaultGenerators($classes),
             $defaults,
         );
+
+        return $schema;
     }
 
     /**

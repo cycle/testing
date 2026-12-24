@@ -42,12 +42,16 @@ final class HeapIntegrity
                 continue;
             }
 
+            /** @var array<string, mixed> $state */
+            $state = $node->getData();
+            /** @var array<string, mixed> $tracked */
+            $tracked = $relations->getValue($node);
             \array_push($violations, ...self::entityViolations(
                 $orm,
                 $node->getRole(),
                 self::extract($orm, $entity),
-                $node->getData(),
-                $relations->getValue($node),
+                $state,
+                $tracked,
             ));
         }
 
@@ -59,6 +63,8 @@ final class HeapIntegrity
      * @param array<string, mixed> $state Field => value, as the node stores it.
      * @param array<string, mixed> $relations Relation => value, as the node tracks it.
      * @return list<string>
+     *
+     * @psalm-suppress MixedAssignment Entity fields hold whatever types the entity declares.
      */
     public static function entityViolations(
         ORMInterface $orm,
@@ -109,6 +115,7 @@ final class HeapIntegrity
             }
 
             if ($rValue instanceof ReferenceInterface && $eValue instanceof ReferenceInterface) {
+                /** @psalm-suppress LooseEqualityComparison Scopes match regardless of key order, as in cycle/orm's own check. */
                 $rValue->getScope() == $eValue->getScope()
                     or $violations[] = "Entity and State are not in sync `{$role}`.`{$name}` (Reference scope)";
                 $rValue->getRole() === $eValue->getRole()
@@ -128,11 +135,16 @@ final class HeapIntegrity
      * those too, so they hold nothing to compare.
      *
      * @return array<string, mixed>
+     *
+     * @psalm-suppress MixedAssignment Entity fields hold whatever types the entity declares.
      */
     private static function extract(ORMInterface $orm, object $entity): array
     {
         try {
-            return $orm->getMapper($entity)->extract($entity);
+            /** @var array<string, mixed> $fields MapperInterface::extract() keys the values by field. */
+            $fields = $orm->getMapper($entity)->extract($entity);
+
+            return $fields;
         } catch (\Error $e) {
             \str_contains($e->getMessage(), 'before initialization') or throw $e;
         }
@@ -191,6 +203,8 @@ final class HeapIntegrity
 
     /**
      * Loose equality, like PHPUnit's `assertEquals`, that does not recurse into entity graphs.
+     *
+     * @psalm-suppress MixedAssignment, LooseEqualityComparison Field values, compared like cycle/orm's own heap check does.
      */
     private static function equals(mixed $a, mixed $b): bool
     {

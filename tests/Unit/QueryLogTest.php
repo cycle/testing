@@ -31,6 +31,15 @@ final class QueryLogTest
         Assert::same($log->countReads() + $log->countWrites(), 0);
     }
 
+    public function queryFasterThanTheClockCounts(): void
+    {
+        $log = new QueryLog();
+        $log->info('SELECT * FROM t', ['elapsed' => 0.0]);
+        $log->info('INSERT INTO t VALUES (1)', ['elapsed' => 0.0]);
+
+        Assert::same([$log->countReads(), $log->countWrites()], [1, 1]);
+    }
+
     public function marksCountFromThemOn(): void
     {
         $log = new QueryLog();
@@ -87,8 +96,65 @@ final class QueryLogTest
         }, ['elapsed' => 0.1]);
         $log->info('Begin transaction');
 
-        Assert::same($forward->lines, ["SELECT 1\n", "Begin transaction\n"]);
+        Assert::same($forward->lines, ['SELECT 1', 'Begin transaction']);
         Assert::same($log->queries(), ['SELECT 1']);
+    }
+
+    public function forwardsNoticesSeparatelyAsDebugUnlessSevere(): void
+    {
+        $queries = self::recorder();
+        $notices = self::recorder();
+        $log = new QueryLog();
+        $log->forwardTo($queries, $notices);
+
+        $log->info('SELECT 1', ['elapsed' => 0.1]);
+        $log->error('SELECT broken', ['elapsed' => 0.1]);
+        $log->info('Begin transaction');
+        $log->warning('Transaction level is already 0');
+        $log->alert('syntax error');
+
+        Assert::same($queries->lines, ['info: SELECT 1', 'error: SELECT broken']);
+        Assert::same($notices->lines, [
+            'debug: Begin transaction',
+            'warning: Transaction level is already 0',
+            'alert: syntax error',
+        ]);
+    }
+
+    public function forwardsQueriesInsideAsNoticesAsNoticesAndStillCountsThem(): void
+    {
+        $queries = self::recorder();
+        $notices = self::recorder();
+        $log = new QueryLog();
+        $log->forwardTo($queries, $notices);
+
+        $result = $log->asNotices(static function () use ($log): string {
+            $log->info('CREATE TABLE t (id INT)', ['elapsed' => 0.1]);
+            $log->error('DROP TABLE missing', ['elapsed' => 0.1]);
+
+            return 'done';
+        });
+        $log->info('SELECT 1', ['elapsed' => 0.1]);
+
+        Assert::same($result, 'done');
+        Assert::same($notices->lines, ['debug: CREATE TABLE t (id INT)', 'error: DROP TABLE missing']);
+        Assert::same($queries->lines, ['info: SELECT 1']);
+        Assert::same($log->queries(), ['CREATE TABLE t (id INT)', 'DROP TABLE missing', 'SELECT 1']);
+    }
+
+    public function asNoticesEndsWhenTheCallbackThrows(): void
+    {
+        $queries = self::recorder();
+        $log = new QueryLog();
+        $log->forwardTo($queries, self::recorder());
+
+        try {
+            $log->asNotices(static fn() => throw new \RuntimeException('boom'));
+        } catch (\RuntimeException) {
+        }
+        $log->info('SELECT 1', ['elapsed' => 0.1]);
+
+        Assert::same($queries->lines, ['info: SELECT 1']);
     }
 
     public function postgresCatalogQueriesAreNotCounted(): void
@@ -111,5 +177,18 @@ final class QueryLogTest
         $count = QueryAssert::reads(1, static fn(): int => $db->table('t')->count(), $log);
 
         Assert::same($count, 1);
+    }
+
+    private static function recorder(): AbstractLogger
+    {
+        return new class extends AbstractLogger {
+            /** @var list<string> */
+            public array $lines = [];
+
+            public function log($level, string|\Stringable $message, array $context = []): void
+            {
+                $this->lines[] = "{$level}: {$message}";
+            }
+        };
     }
 }

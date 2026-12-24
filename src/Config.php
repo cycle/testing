@@ -70,6 +70,7 @@ final class Config
      *
      * @param non-empty-string|list<non-empty-string>|FinderConfig $location
      * @param iterable<PluginConfigurator> $plugins
+     * @param non-empty-string $name
      */
     public function unit(string|array|FinderConfig $location, iterable $plugins = [], string $name = 'Unit'): self
     {
@@ -281,7 +282,7 @@ final class Config
     /**
      * Paths resolved against the root, missing ones left out: Testo rejects a location that does not exist.
      *
-     * @param list<string> $paths
+     * @param list<non-empty-string> $paths
      * @return list<non-empty-string>
      */
     private function existing(array $paths): array
@@ -290,6 +291,7 @@ final class Config
     }
 
     /**
+     * @param non-empty-string $path
      * @return non-empty-string
      */
     private function path(string $path): string

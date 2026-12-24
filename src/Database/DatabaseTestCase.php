@@ -32,6 +32,7 @@ abstract class DatabaseTestCase implements DatabaseAware
     protected Database $database;
     protected DatabaseContext $context;
 
+    #[\Override]
     public function attachDatabase(DatabaseContext $context): void
     {
         $this->context = $context;
@@ -43,6 +44,7 @@ abstract class DatabaseTestCase implements DatabaseAware
     /**
      * A database on the suite's connection, or on a driver variant when options are given.
      *
+     * @param non-empty-string $name
      * @param array<non-empty-string, mixed> $driverConfig See {@see ConnectionPool::driver()}.
      * @param array<non-empty-string, mixed> $connectionConfig
      */
@@ -62,6 +64,7 @@ abstract class DatabaseTestCase implements DatabaseAware
     /**
      * The schema of a table in `default` (or a prefixed or reconfigured variant of it).
      *
+     * @param non-empty-string $table
      * @param array<non-empty-string, mixed> $driverConfig
      */
     protected function schema(string $table, string $prefix = '', array $driverConfig = []): AbstractTable
@@ -77,6 +80,7 @@ abstract class DatabaseTestCase implements DatabaseAware
         return $this->schema($table->getFullName());
     }
 
+    #[\Override]
     protected function getDatabase(): Database
     {
         return $this->database;

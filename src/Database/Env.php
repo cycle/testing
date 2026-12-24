@@ -38,7 +38,7 @@ final class Env
     {
         $lines = \is_file($path) ? \file($path, \FILE_IGNORE_NEW_LINES | \FILE_SKIP_EMPTY_LINES) : [];
         $values = [];
-        foreach ($lines ?: [] as $line) {
+        foreach ($lines === false ? [] : $lines as $line) {
             $line = \trim($line);
             if ($line === '' || $line[0] === '#' || !\str_contains($line, '=')) {
                 continue;

@@ -12,7 +12,7 @@ use Cycle\Database\Driver\DriverInterface;
 interface WrapDriverInterface extends DriverInterface
 {
     /**
-     * @param \Closure(\PDOStatement, ?array): bool $callback Runs instead of every statement's `execute()`.
+     * @param \Closure(\PDOStatement<*>, ?array): bool $callback Runs instead of every statement's `execute()`.
      */
     public function setQueryCallback(\Closure $callback): void;
 

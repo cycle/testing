@@ -25,6 +25,9 @@ final class Memory
         return (new ConnectionPool(Driver::SQLite, $layout, $env, $log ?? new QueryLog()))->manager();
     }
 
+    /**
+     * @param non-empty-string $name
+     */
     public static function database(string $name = 'default', string $prefix = ''): Database
     {
         return new Database($name, $prefix, SQLiteDriver::create(new SQLiteDriverConfig(connection: new MemoryConnectionConfig())));

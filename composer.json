@@ -1,26 +1,29 @@
 {
     "name": "cycle/testing",
-    "description": "Shared Testo test harness for Cycle ORM packages: multi-driver suites, isolation, DB mocks",
-    "license": "MIT",
     "type": "library",
+    "description": "Shared Testo test harness for Cycle ORM packages: multi-driver suites, isolation, DB mocks",
     "keywords": [
         "cycle",
+        "cycle-orm",
         "orm",
         "database",
         "testing",
         "testo",
-        "dev"
+        "test-harness"
     ],
+    "homepage": "https://cycle-orm.dev",
+    "license": "MIT",
     "authors": [
         {
-            "name": "Aleksei Gagarin (roxblnfk)",
+            "name": "Aleksei Gagarin",
             "homepage": "https://github.com/roxblnfk"
         }
     ],
-    "homepage": "https://cycle-orm.dev",
     "support": {
         "issues": "https://github.com/cycle/testing/issues",
-        "source": "https://github.com/cycle/testing"
+        "source": "https://github.com/cycle/testing",
+        "docs": "https://cycle-orm.dev/docs",
+        "chat": "https://discord.gg/spiralphp"
     },
     "funding": [
         {
@@ -30,11 +33,13 @@
     ],
     "require": {
         "php": ">=8.2",
+        "ext-filter": "*",
+        "ext-pdo": "*",
         "buggregator/trap": "^1.20",
         "cycle/database": "^2.23",
         "psr/container": "^1.1 || ^2",
         "psr/log": "^2 || ^3",
-        "testo/testo": "^0.10.60"
+        "testo/testo": "^0.10.63"
     },
     "require-dev": {
         "bamarni/composer-bin-plugin": "^1.9",
@@ -45,6 +50,7 @@
         "doctrine/collections": "^2.6 || ^3.0",
         "llm/skills": "^1.20",
         "mockery/mockery": "^1.6",
+        "roxblnfk/unpoly": "^1.8",
         "testo/bridge-mockery": "^0.1.2"
     },
     "suggest": {

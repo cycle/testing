@@ -21,8 +21,9 @@ final class TableBuilder
     }
 
     /**
+     * @param non-empty-string $table
      * @param array<non-empty-string, non-empty-string> $columns Column name => definition, e.g. `'string(32), nullable'`.
-     * @param array<non-empty-string|int, array{table: string, column: string|list<string>, from?: string|list<string>, onDelete?: string, onUpdate?: string}> $fk
+     * @param array<non-empty-string|int, array{table: non-empty-string, column: string|list<string>, from?: string|list<string>, onDelete?: non-empty-string, onUpdate?: non-empty-string}> $fk
      *        Column (or `from`) => referenced `table` and `column`; rules default to CASCADE.
      * @param list<non-empty-string>|null $pk Explicit primary key; by default the `primary` columns.
      * @param array<non-empty-string, mixed> $defaults Column name => default value.
@@ -49,8 +50,12 @@ final class TableBuilder
     }
 
     /**
+     * @param non-empty-string $from
      * @param non-empty-string|list<non-empty-string> $fromKey
+     * @param non-empty-string $to
      * @param non-empty-string|list<non-empty-string> $toColumn
+     * @param non-empty-string $onDelete
+     * @param non-empty-string $onUpdate
      */
     public function makeFK(
         string $from,
@@ -69,8 +74,12 @@ final class TableBuilder
     }
 
     /**
+     * @param non-empty-string $from
      * @param list<non-empty-string> $fromKeys
+     * @param non-empty-string $to
      * @param list<non-empty-string> $toColumns
+     * @param non-empty-string $onDelete
+     * @param non-empty-string $onUpdate
      */
     public function makeCompositeFK(
         string $from,
@@ -84,6 +93,7 @@ final class TableBuilder
     }
 
     /**
+     * @param non-empty-string $table
      * @param list<non-empty-string> $columns
      */
     public function makeIndex(string $table, array $columns, bool $unique = false): void

@@ -18,16 +18,22 @@ use Cycle\Database\Query\QueryBuilder;
 /**
  * A driver for unit tests: the SQLite handler and compiler over a PDO you supply (a {@see FakePDO} or a
  * mock), or an in-memory SQLite PDO when none is given. Exceptions are rethrown unmapped.
+ *
+ * @psalm-consistent-constructor
  */
 class StubDriver extends Driver
 {
     protected ?PDOInterface $pdoOverride = null;
 
+    #[\Override]
     public static function create(DriverConfig $config): static
     {
         return new static($config, new SQLiteHandler(), new SQLiteCompiler('""'), QueryBuilder::defaultBuilder());
     }
 
+    /**
+     * @param DriverConfig<*>|null $config
+     */
     public static function make(
         ?PDOInterface $pdo = null,
         ?HandlerInterface $handler = null,
@@ -45,16 +51,19 @@ class StubDriver extends Driver
         return $driver;
     }
 
+    #[\Override]
     public function getType(): string
     {
         return 'test';
     }
 
+    #[\Override]
     protected function mapException(\Throwable $exception, string $query): StatementException
     {
         throw $exception;
     }
 
+    #[\Override]
     protected function getPDO(): \PDO|PDOInterface
     {
         return $this->pdoOverride ?? parent::getPDO();

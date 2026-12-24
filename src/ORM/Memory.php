@@ -16,6 +16,7 @@ use Cycle\Testing\Database\Memory as DatabaseMemory;
 final class Memory
 {
     /**
+     * @param SchemaSource|SchemaInterface|array<non-empty-string, array<int, mixed>> $schema
      * @param (callable(DatabaseProviderInterface, SchemaInterface): ORMInterface)|null $factory
      */
     public static function orm(

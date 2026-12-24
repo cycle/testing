@@ -21,11 +21,16 @@ use Testo\Pipeline\InterceptorCollector;
 final class OrmPlugin implements PluginConfigurator
 {
     private readonly SchemaSource $schema;
+
+    /** @var \Closure(DatabaseProviderInterface, SchemaInterface): ORMInterface */
     private readonly \Closure $factory;
+
+    /** @var (\Closure(ORMInterface, DatabaseContext): (callable(): void|null))|null */
     private readonly ?\Closure $bind;
 
     /**
-     * @param SchemaSource|SchemaInterface|array|null $schema The schema every test starts with; empty by default.
+     * @param SchemaSource|SchemaInterface|array<non-empty-string, array<int, mixed>>|null $schema The schema every test
+     *        starts with; empty by default.
      * @param (callable(DatabaseProviderInterface, SchemaInterface): ORMInterface)|null $factory Builds the ORM;
      *        {@see OrmFactory} by default.
      * @param bool $heapCheck Fail a passed test whose heap is out of sync ({@see HeapIntegrity}).
@@ -43,6 +48,7 @@ final class OrmPlugin implements PluginConfigurator
         $this->bind = $bind === null ? null : $bind(...);
     }
 
+    #[\Override]
     public function configure(Container $container): void
     {
         $container->get(InterceptorCollector::class)->addInterceptor(new OrmInterceptor(

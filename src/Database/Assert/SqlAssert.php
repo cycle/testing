@@ -88,7 +88,7 @@ final class SqlAssert
     }
 
     /**
-     * @return array{string, string}|null
+     * @return array{0: string, 1: string}|null
      */
     private static function isOracle(Driver|DriverInterface|null $driver): bool
     {
