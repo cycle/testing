@@ -112,6 +112,27 @@ final class TestPDOTest
         Assert::true($statement->closeCursor());
     }
 
+    public function statementBindsTheParamByReference(): void
+    {
+        $statement = self::pdo()->prepare('SELECT ? AS v');
+        $v = 1;
+        Assert::true($statement->bindParam(1, $v, \PDO::PARAM_INT));
+        $v = 2;
+        $statement->execute();
+
+        Assert::same($statement->fetchColumn(), 2);
+    }
+
+    public function statementBindsTheColumnByReference(): void
+    {
+        $statement = self::pdo()->query('SELECT 7 AS v');
+        $v = null;
+        Assert::true($statement->bindColumn('v', $v, \PDO::PARAM_INT));
+
+        Assert::true($statement->fetch(\PDO::FETCH_BOUND));
+        Assert::same($v, 7);
+    }
+
     public function statementFetchesAllInThePdoDefaultModeWhenNoneIsGiven(): void
     {
         $pdo = self::pdo();

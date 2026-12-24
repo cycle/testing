@@ -56,7 +56,7 @@ class TestPDOStatement implements PDOStatementInterface
         ?int $maxLength = null,
         mixed $driverOptions = null,
     ): bool {
-        return $this->statement->bindParam(...\func_get_args());
+        return $this->statement->bindParam($param, $var, $type, (int) $maxLength, $driverOptions);
     }
 
     #[\Override]
@@ -67,7 +67,7 @@ class TestPDOStatement implements PDOStatementInterface
         ?int $maxLength = null,
         mixed $driverOptions = null,
     ): bool {
-        return $this->statement->bindColumn(...\func_get_args());
+        return $this->statement->bindColumn($column, $var, $type, (int) $maxLength, $driverOptions);
     }
 
     #[\Override]
