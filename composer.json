@@ -45,6 +45,7 @@
         "doctrine/collections": "^2.6 || ^3.0",
         "llm/skills": "^1.20",
         "mockery/mockery": "^1.6",
+        "roxblnfk/unpoly": "^1.8",
         "testo/bridge-mockery": "^0.1.2"
     },
     "suggest": {
