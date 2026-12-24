@@ -1,5 +1,41 @@
 # Changelog
 
+## [1.0.0](https://github.com/cycle/testing/compare/0.1.3...1.0.0) (2026-12-24)
+
+
+### Features
+
+* **database:** add the MariaDB driver ([#42](https://github.com/cycle/testing/issues/42)) ([2975e4b](https://github.com/cycle/testing/commit/2975e4b4a1e7b38687d896e55bb9ce869c9137c1))
+* **database:** add the Oracle driver ([#31](https://github.com/cycle/testing/issues/31)) ([2c98f50](https://github.com/cycle/testing/commit/2c98f502bd804f9e9443b5c433e0e6db1f12f5b3))
+* **database:** render queries as cards and driver notices as debug ([#41](https://github.com/cycle/testing/issues/41)) ([95868a6](https://github.com/cycle/testing/commit/95868a6ab1c8f6035ffda2249bd6ae1260d7980b))
+
+
+### Bug Fixes
+
+* count queries that finish within one clock tick ([#40](https://github.com/cycle/testing/issues/40)) ([8e6996e](https://github.com/cycle/testing/commit/8e6996e68d4372fd9b3eef8d96dd400803f2e8e9))
+* **database:** leave Oracle dictionary queries out of the read count, and count MERGE as a write ([2c98f50](https://github.com/cycle/testing/commit/2c98f502bd804f9e9443b5c433e0e6db1f12f5b3))
+* **database:** reset the Oracle primary-key cache of variant drivers after a purge ([2c98f50](https://github.com/cycle/testing/commit/2c98f502bd804f9e9443b5c433e0e6db1f12f5b3))
+* **database:** skip the Oracle suites when cycle/database has no Oracle driver ([2c98f50](https://github.com/cycle/testing/commit/2c98f502bd804f9e9443b5c433e0e6db1f12f5b3))
+* **docker:** start the Oracle service only when it is named, and report healthy once its app user can log in ([2c98f50](https://github.com/cycle/testing/commit/2c98f502bd804f9e9443b5c433e0e6db1f12f5b3))
+* **orm:** accept an object target in ClassList::getClasses() ([#38](https://github.com/cycle/testing/issues/38)) ([622277e](https://github.com/cycle/testing/commit/622277eddc7fc3276a9c8f26ac286bdea9ae4f2b))
+* pass the variable by reference in `TestPDOStatement::bindParam()` and `bindColumn()` ([#39](https://github.com/cycle/testing/issues/39)) ([0c22e35](https://github.com/cycle/testing/commit/0c22e358c122aa56e953aeb84dd0f40e3274448c))
+
+
+### Documentation
+
+* describe the opt-in Oracle driver ([2c98f50](https://github.com/cycle/testing/commit/2c98f502bd804f9e9443b5c433e0e6db1f12f5b3))
+* recommend llm/skills for the cycle-testing skill ([#32](https://github.com/cycle/testing/issues/32)) ([8d8b306](https://github.com/cycle/testing/commit/8d8b30628d35c52797285a53a614edb69b10bca4))
+
+
+### Code Refactoring
+
+* analyse with Psalm at error level 1 ([#36](https://github.com/cycle/testing/issues/36)) ([f373795](https://github.com/cycle/testing/commit/f373795d6c3c195683b3abbacd7f4e8801391722))
+
+
+### Miscellaneous
+
+* release 1.0.0 ([ae1e7b1](https://github.com/cycle/testing/commit/ae1e7b19e580f746cb7d20cf05fdac8f1e919ecd))
+
 ## [0.1.3](https://github.com/cycle/testing/compare/0.1.2...0.1.3) (2026-12-21)
 
 
