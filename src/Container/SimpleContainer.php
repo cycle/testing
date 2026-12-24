@@ -30,6 +30,7 @@ final class SimpleContainer implements ContainerInterface
         );
     }
 
+    #[\Override]
     public function get(string $id): mixed
     {
         \array_key_exists($id, $this->definitions) or $this->definitions[$id] = ($this->factory)($id);
@@ -37,6 +38,7 @@ final class SimpleContainer implements ContainerInterface
         return $this->definitions[$id];
     }
 
+    #[\Override]
     public function has(string $id): bool
     {
         try {

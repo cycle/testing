@@ -7,6 +7,7 @@ namespace Cycle\Testing\Database;
 use Cycle\Database\Database;
 use Cycle\Database\DatabaseManager;
 use Cycle\Database\Driver\DriverInterface;
+use Cycle\Database\Driver\PDOInterface;
 use Cycle\Testing\Database\Mock\WrapDriverTrait;
 
 /**
@@ -61,6 +62,7 @@ final class DatabaseContext
     {
         $driver = $this->connection();
         $driver->connect();
+        /** @var \PDO|PDOInterface $pdo */
         $pdo = (new \ReflectionMethod($driver, 'getPDO'))->invoke($driver);
 
         return (string) $pdo->getAttribute(\PDO::ATTR_SERVER_VERSION);

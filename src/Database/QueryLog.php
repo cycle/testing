@@ -34,6 +34,7 @@ final class QueryLog extends AbstractLogger
         $this->forward = $logger;
     }
 
+    #[\Override]
     public function log($level, string|\Stringable $message, array $context = []): void
     {
         $message = (string) $message;

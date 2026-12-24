@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Cycle\Testing\Database;
 
-use Cycle\Database\Config\ConnectionConfig;
 use Cycle\Database\Config\DatabaseConfig;
 use Cycle\Database\Config\DriverConfig;
 use Cycle\Database\Config\SQLite\MemoryConnectionConfig;
@@ -82,7 +81,6 @@ final class ConnectionPool
         $manager = new DatabaseManager(new DatabaseConfig(['default' => 'default', 'databases' => [], 'connections' => []]));
         $main = $this->driver(driverClass: $wrap ? $this->driver->wrapDriverClass() : null);
         foreach ($this->layout->names() as $name) {
-            /** @psalm-suppress InvalidArgument The config templates are narrower than SQLite's config. */
             $driver = $this->layout->isSqlite($name)
                 ? $this->drivers["sqlite:{$name}"] ??= $this->create($name, new SQLiteDriverConfig(
                     connection: new MemoryConnectionConfig(),
@@ -128,13 +126,22 @@ final class ConnectionPool
     }
 
     /**
+     * @template TConfig of DriverConfig
+     * @param TConfig $config
      * @param array<non-empty-string, mixed> $driverOptions
      * @param array<non-empty-string, mixed> $connectionOptions
+     * @return TConfig
+     *
+     * @psalm-suppress MixedAssignment, DynamicPropertyAssignment The configs of cycle/database take options only as
+     *         public properties, set here by the names the caller gives; PHP checks the declared types.
      */
     private static function applyOptions(DriverConfig $config, array $driverOptions, array $connectionOptions): DriverConfig
     {
         foreach ($driverOptions as $key => $value) {
-            $key === 'options' and $value += $config->options;
+            if ($key === 'options') {
+                \assert(\is_array($value));
+                $value += $config->options;
+            }
             $config->$key = $value;
         }
 
@@ -143,7 +150,6 @@ final class ConnectionPool
             foreach ($connectionOptions as $key => $value) {
                 $connection->$key = $value;
             }
-            /** @var ConnectionConfig $connection */
             $config->connection = $connection;
         }
 
@@ -153,13 +159,10 @@ final class ConnectionPool
     /**
      * @param non-empty-string $name Named like `DatabaseConfig` names its drivers: after the connection,
      *        which code under test compares to tell databases apart.
+     * @param DriverConfig<*> $config
      */
     private function create(string $name, DriverConfig $config): DriverInterface
     {
-        /**
-         * @psalm-suppress ArgumentTypeCoercion, InvalidArgument Each driver accepts its own config subclass.
-         * @var DriverInterface $driver
-         */
         $driver = $config->driver::create($config);
         $driver instanceof NamedInterface and $driver = $driver->withName($name);
         $driver instanceof LoggerAwareInterface and $driver->setLogger($this->queryLog);

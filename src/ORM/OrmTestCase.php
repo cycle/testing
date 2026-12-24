@@ -22,11 +22,13 @@ abstract class OrmTestCase extends DatabaseTestCase implements OrmAware
 {
     protected ORMInterface $orm;
 
+    #[\Override]
     public function attachOrm(ORMInterface $orm): void
     {
         $this->orm = $orm;
     }
 
+    #[\Override]
     public function currentOrm(): ORMInterface
     {
         return $this->orm;
@@ -45,7 +47,13 @@ abstract class OrmTestCase extends DatabaseTestCase implements OrmAware
      */
     protected function loadSchema(string $file): ORMInterface
     {
-        return $this->withSchema(require $file);
+        /**
+         * @psalm-suppress UnresolvableInclude The caller names the file.
+         * @var SchemaInterface|array<non-empty-string, array<int, mixed>> $schema
+         */
+        $schema = require $file;
+
+        return $this->withSchema($schema);
     }
 
     /**
@@ -66,7 +74,10 @@ abstract class OrmTestCase extends DatabaseTestCase implements OrmAware
      */
     protected function extractEntity(object $entity): array
     {
-        return $this->orm->getMapper($entity)->extract($entity);
+        /** @var array<string, mixed> $fields MapperInterface::extract() keys the values by field. */
+        $fields = $this->orm->getMapper($entity)->extract($entity);
+
+        return $fields;
     }
 
     /**

@@ -44,6 +44,7 @@ final class OrmInterceptor implements TestRunInterceptor
         private readonly ?\Closure $bind,
     ) {}
 
+    #[\Override]
     public function runTest(TestInfo $info, callable $next): TestResult
     {
         $context = $info->caseInfo->getAttribute(DatabaseContext::class);

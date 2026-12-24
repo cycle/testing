@@ -32,6 +32,7 @@ final class LocatorInterceptor implements CaseLocatorInterceptor
         private readonly Driver $driver,
     ) {}
 
+    #[\Override]
     public function locateTestCases(FileDefinitions $file, callable $next): CaseDefinitions
     {
         /** @var CaseDefinitions $result */
@@ -86,7 +87,6 @@ final class LocatorInterceptor implements CaseLocatorInterceptor
     {
         foreach ($attributes as $attribute) {
             $filter = $attribute->newInstance();
-            \assert($filter instanceof DriverFilter);
             if (!$filter->allows($driver)) {
                 return false;
             }

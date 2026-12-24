@@ -23,6 +23,7 @@ final class Command
         TXT;
 
     /**
+     * @param non-empty-string $projectRoot
      * @param resource $out
      * @param resource $err
      */
