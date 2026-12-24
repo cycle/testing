@@ -121,6 +121,42 @@ final class QueryLogTest
         ]);
     }
 
+    public function forwardsQueriesInsideAsNoticesAsNoticesAndStillCountsThem(): void
+    {
+        $queries = self::recorder();
+        $notices = self::recorder();
+        $log = new QueryLog();
+        $log->forwardTo($queries, $notices);
+
+        $result = $log->asNotices(static function () use ($log): string {
+            $log->info('CREATE TABLE t (id INT)', ['elapsed' => 0.1]);
+            $log->error('DROP TABLE missing', ['elapsed' => 0.1]);
+
+            return 'done';
+        });
+        $log->info('SELECT 1', ['elapsed' => 0.1]);
+
+        Assert::same($result, 'done');
+        Assert::same($notices->lines, ['debug: CREATE TABLE t (id INT)', 'error: DROP TABLE missing']);
+        Assert::same($queries->lines, ['info: SELECT 1']);
+        Assert::same($log->queries(), ['CREATE TABLE t (id INT)', 'DROP TABLE missing', 'SELECT 1']);
+    }
+
+    public function asNoticesEndsWhenTheCallbackThrows(): void
+    {
+        $queries = self::recorder();
+        $log = new QueryLog();
+        $log->forwardTo($queries, self::recorder());
+
+        try {
+            $log->asNotices(static fn() => throw new \RuntimeException('boom'));
+        } catch (\RuntimeException) {
+        }
+        $log->info('SELECT 1', ['elapsed' => 0.1]);
+
+        Assert::same($queries->lines, ['info: SELECT 1']);
+    }
+
     public function postgresCatalogQueriesAreNotCounted(): void
     {
         $log = new QueryLog();

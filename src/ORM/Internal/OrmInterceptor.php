@@ -52,7 +52,9 @@ final class OrmInterceptor implements TestRunInterceptor
             return $next($info);
         }
 
-        $orm = ($this->factory)($context->dbal(), ($this->schema)($context->pool->layout));
+        $orm = $context->queryLog()->asNotices(
+            fn(): ORMInterface => ($this->factory)($context->dbal(), ($this->schema)($context->pool->layout)),
+        );
         $instance = $info->caseInfo->instance?->getInstance();
         $instance instanceof OrmAware and $instance->attachOrm($orm);
         $unbind = $this->bind === null ? null : ($this->bind)($orm, $context);

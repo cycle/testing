@@ -17,7 +17,8 @@ use Psr\Log\LogLevel;
  *
  * Messages are forwarded to {@see self::forwardTo()}: the harness sends queries to `query.sql/ct` and the
  * driver's notices (transactions, savepoints, insert IDs) to `query.sql/nt`, which attach them to the running
- * test's report. Notices below `warning` are forwarded as `debug`.
+ * test's report. Queries run inside {@see self::asNotices()} go out as notices too. Notices below `warning`
+ * are forwarded as `debug`.
  */
 final class QueryLog extends AbstractLogger
 {
@@ -32,6 +33,9 @@ final class QueryLog extends AbstractLogger
     private ?LoggerInterface $forwardQueries = null;
     private ?LoggerInterface $forwardNotices = null;
 
+    /** Depth of the {@see self::asNotices()} calls in progress. */
+    private int $notices = 0;
+
     /**
      * @param LoggerInterface|null $notices Receives the messages without `elapsed`; `$queries` does when null.
      */
@@ -39,6 +43,25 @@ final class QueryLog extends AbstractLogger
     {
         $this->forwardQueries = $queries;
         $this->forwardNotices = $notices ?? $queries;
+    }
+
+    /**
+     * Run the callback with its queries forwarded as notices: the harness's own setup and cleanup.
+     *
+     * The queries are still counted and recorded.
+     *
+     * @template T
+     * @param callable(): T $callback
+     * @return T
+     */
+    public function asNotices(callable $callback): mixed
+    {
+        ++$this->notices;
+        try {
+            return $callback();
+        } finally {
+            --$this->notices;
+        }
     }
 
     #[\Override]
@@ -52,7 +75,9 @@ final class QueryLog extends AbstractLogger
             return;
         }
 
-        $this->forwardQueries?->log($level, $message, $context);
+        $this->notices > 0
+            ? $this->forwardNotices?->log(self::isSevere($level) ? $level : LogLevel::DEBUG, $message, $context)
+            : $this->forwardQueries?->log($level, $message, $context);
 
         $sql = \strtolower(\ltrim($message));
         if (\str_starts_with($sql, 'insert') || \str_starts_with($sql, 'update') || \str_starts_with($sql, 'delete')) {
