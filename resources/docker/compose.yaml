@@ -1,5 +1,5 @@
 # Test databases for every Cycle package. From a consumer repo:
-#   docker compose -f vendor/cycle/testing/resources/docker/compose.yaml up -d --wait [mysql|postgres|sqlserver]
+#   docker compose -f vendor/cycle/testing/resources/docker/compose.yaml up -d --wait [mysql|postgres|sqlserver|oracle]
 # Defaults come from the .env next to this file; exported DB_* variables override them.
 # `--wait` returns once the healthchecks pass, so no wait loop is needed.
 name: cycle-testing
@@ -49,4 +49,22 @@ services:
       interval: 5s
       timeout: 5s
       retries: 40
+      start_period: 20s
+
+  # Opt-in: `up` with no service names skips it; name it, or set COMPOSE_PROFILES=oracle.
+  oracle:
+    profiles: [oracle]
+    image: ${DB_ORACLE_IMAGE}
+    environment:
+      ORACLE_PASSWORD: ${DB_ORACLE_PASSWORD}
+      APP_USER: ${DB_ORACLE_USER}
+      APP_USER_PASSWORD: ${DB_ORACLE_PASSWORD}
+    ports:
+      - "${DB_ORACLE_PORT}:1521"
+    healthcheck:
+      # healthcheck.sh turns healthy before the image creates APP_USER: log in as it too.
+      test: ["CMD-SHELL", "healthcheck.sh && echo exit | sqlplus -s -L \"$$APP_USER/$$APP_USER_PASSWORD@localhost/${DB_ORACLE_DATABASE}\" > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
       start_period: 20s

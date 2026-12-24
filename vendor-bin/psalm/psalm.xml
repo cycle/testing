@@ -20,6 +20,9 @@
             <directory name="vendor" />
         </ignoreFiles>
     </projectFiles>
+    <stubs>
+        <file name="vendor-bin/psalm/stubs/oracle.phpstub" />
+    </stubs>
     <issueHandlers>
         <!-- Making public classes final would break BC for users who extend them -->
         <ClassMustBeFinal errorLevel="suppress" />

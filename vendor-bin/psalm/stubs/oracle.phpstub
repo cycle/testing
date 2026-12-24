@@ -1,0 +1,70 @@
+<?php
+
+// The Oracle driver of cycle/database (cycle/database#346), which waits for this package's release:
+// delete this file once composer.json requires a cycle/database that ships it.
+
+namespace Cycle\Database\Config\Oracle {
+    use Cycle\Database\Config\PDOConnectionConfig;
+    use Cycle\Database\Config\ProvidesSourceString;
+
+    abstract class ConnectionConfig extends PDOConnectionConfig
+    {
+        public function __construct(?string $user = null, ?string $password = null, array $options = []) {}
+    }
+
+    class TcpConnectionConfig extends ConnectionConfig implements ProvidesSourceString
+    {
+        public int $port;
+
+        public function __construct(
+            public string $service,
+            public string $host = 'localhost',
+            int|string $port = 1521,
+            public string $charset = 'AL32UTF8',
+            ?string $user = null,
+            ?string $password = null,
+            array $options = [],
+        ) {}
+
+        public function getSourceString(): string {}
+    }
+}
+
+namespace Cycle\Database\Config {
+    use Cycle\Database\Config\Oracle\ConnectionConfig;
+    use Cycle\Database\Driver\Oracle\OracleDriver;
+
+    /**
+     * @template-extends DriverConfig<ConnectionConfig>
+     */
+    class OracleDriverConfig extends DriverConfig
+    {
+        public function __construct(
+            ConnectionConfig $connection,
+            string $driver = OracleDriver::class,
+            bool $reconnect = true,
+            string $timezone = 'UTC',
+            bool $queryCache = true,
+            bool $readonlySchema = false,
+            bool $readonly = false,
+            array $options = [],
+        ) {}
+    }
+}
+
+namespace Cycle\Database\Driver\Oracle {
+    use Cycle\Database\Config\DriverConfig;
+    use Cycle\Database\Driver\Driver;
+    use Cycle\Database\Exception\StatementException;
+
+    class OracleDriver extends Driver
+    {
+        public static function create(DriverConfig $config): static {}
+
+        public function getType(): string {}
+
+        public function resetPrimaryKeys(): void {}
+
+        protected function mapException(\Throwable $exception, string $query): StatementException {}
+    }
+}

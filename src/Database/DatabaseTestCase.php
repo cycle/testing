@@ -9,6 +9,7 @@ use Cycle\Database\DatabaseManager;
 use Cycle\Database\Schema\AbstractTable;
 use Cycle\Testing\Database\Attribute\WrapDriver;
 use Cycle\Testing\Database\Mock\MySQLWrapDriver;
+use Cycle\Testing\Database\Mock\OracleWrapDriver;
 use Cycle\Testing\Database\Mock\PostgresWrapDriver;
 use Cycle\Testing\Database\Mock\SQLiteWrapDriver;
 use Cycle\Testing\Database\Mock\SQLServerWrapDriver;
@@ -88,7 +89,7 @@ abstract class DatabaseTestCase implements DatabaseAware
     /**
      * The instrumented driver of `default`; the case needs `#[WrapDriver]`.
      *
-     * @return SQLiteWrapDriver|MySQLWrapDriver|PostgresWrapDriver|SQLServerWrapDriver
+     * @return SQLiteWrapDriver|MySQLWrapDriver|PostgresWrapDriver|SQLServerWrapDriver|OracleWrapDriver
      */
     protected function wrapDriver(): WrapDriverInterface
     {
@@ -97,7 +98,7 @@ abstract class DatabaseTestCase implements DatabaseAware
             \sprintf('Add #[%s] to %s to use the wrap driver.', WrapDriver::class, static::class),
         );
 
-        /** @var SQLiteWrapDriver|MySQLWrapDriver|PostgresWrapDriver|SQLServerWrapDriver */
+        /** @var SQLiteWrapDriver|MySQLWrapDriver|PostgresWrapDriver|SQLServerWrapDriver|OracleWrapDriver */
         return $driver;
     }
 

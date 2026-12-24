@@ -71,7 +71,7 @@ tests/
   Unit/                    suite Unit: no database, no IO
   Feature/                 Feature/<Driver>: one feature against a real database (most tests)
     Common/                  joins every driver's suite
-    SQLite/ MySQL/ Postgres/ SQLServer/   joins only its own driver's suite
+    SQLite/ MySQL/ Postgres/ SQLServer/ Oracle/   joins only its own driver's suite
   Acceptance/              Acceptance/<Driver>: end-to-end scenarios through the public API; same layout
   Regression/              Regression/<Driver>: reproductions of reported issues
     Issue123/                test, entities and schema of one issue; runs on every driver
@@ -108,10 +108,11 @@ local variables, never in properties carried between tests.
 ## Running
 
 ```
-composer db:up                                            # all servers; or: composer db:up -- mysql
-vendor/bin/testo                                          # Unit + every driver suite; down servers are skipped
+composer db:up                                            # all servers but Oracle; or: composer db:up -- mysql
+vendor/bin/testo                                          # Unit + every default driver suite; down servers are skipped
 vendor/bin/testo --suite=Feature/Postgres --filter=SelectTest
 DB_DRIVERS=sqlite vendor/bin/testo                        # register only the SQLite suites
+DB_DRIVERS=oracle vendor/bin/testo                        # Oracle is opt-in: composer db:up -- oracle first
 DB_REQUIRED=1 vendor/bin/testo --suite=Feature/MySQL --suite=Regression/MySQL   # CI: an unreachable server fails
 composer db:down
 ```
@@ -120,7 +121,7 @@ Consumer `composer.json` scripts:
 
 ```json
 "db:up": "docker compose -f vendor/cycle/testing/resources/docker/compose.yaml up -d --wait",
-"db:down": "docker compose -f vendor/cycle/testing/resources/docker/compose.yaml down -v"
+"db:down": "docker compose -f vendor/cycle/testing/resources/docker/compose.yaml --profile \"*\" down -v"
 ```
 
 ## Regression cases
@@ -157,8 +158,13 @@ it and the harness reads connection defaults from it. Exported variables overrid
 | `DB_MYSQL_*` | `127.0.0.1:13306`, database `spiral`, `root`, image `mysql:8.0` |
 | `DB_POSTGRES_*` | `127.0.0.1:15432`, database `spiral`, `postgres`, image `postgres:15` |
 | `DB_SQLSERVER_*` | `127.0.0.1:11433`, database `tempdb`, `SA`, image `mssql/server:2022-latest` |
+| `DB_ORACLE_*` | `127.0.0.1:11521`, service `FREEPDB1`, `spiral`, image `gvenzl/oracle-free:23-slim-faststart` |
 
-The password is `YourStrong!Passw0rd` for every server.
+The password is `YourStrong!Passw0rd` for every server but Oracle (`YourStrongPassw0rd`). Oracle is opt-in: add
+`oracle` to `DB_DRIVERS`; `composer db:up` starts it only when named, and `db:down` stops it through `--profile "*"`.
+It needs `pdo_oci` and a cycle/database release with the Oracle driver; without them its suites are skipped, or
+fail with `DB_REQUIRED=1`.
+`composer test:oracle` runs `Feature/Oracle` only: cycle/orm has no Oracle support.
 
 A test's SQL goes to the Testo `query.sql` channel: it is printed with a failed test's output and kept for
 every test in the HTML report (`vendor/bin/testo --log-html`). The driver's notices (transactions, savepoints,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cycle\Testing\Tests\Unit;
 
+use Cycle\Database\Config\OracleDriverConfig;
 use Cycle\Database\Config\SQLite\FileConnectionConfig;
 use Cycle\Database\Config\SQLiteDriverConfig;
 use Cycle\Database\Driver\SQLite\SQLiteDriver;
@@ -155,6 +156,21 @@ final class HarnessTest
         Assert::same($result->status, Status::Skipped);
         Assert::instanceOf($result->failure, SkipTest::class);
         Assert::string((string) $result->failure?->getMessage())->startsWith('SQLite at sqlite:')->contains(' is unreachable: ');
+    }
+
+    public function oracleWithoutItsDriverSkipsTheSuite(): void
+    {
+        $env = self::optional()->with(['DB_ORACLE_HOST' => '127.0.0.1', 'DB_ORACLE_PORT' => '1']);
+
+        $results = self::run(['Fixtures/HarnessSuite/Prepared'], [new DatabasePlugin(Driver::Oracle, env: $env)]);
+
+        $result = $results['PreparedCase::seesThePreparedRowsOnly'];
+        Assert::same($result->status, Status::Skipped);
+        Assert::string((string) $result->failure?->getMessage())->startsWith(
+            \class_exists(OracleDriverConfig::class)
+                ? 'Oracle at '
+                : 'Oracle is unavailable: The Oracle driver needs a cycle/database release',
+        );
     }
 
     public function unreachableRequiredDatabaseFailsTheSuite(): void

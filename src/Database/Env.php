@@ -106,7 +106,11 @@ final class Env
             $list = $legacy;
         }
 
-        $list === false and $list = $this->get('DB_DRIVERS', \implode(',', \array_column(Driver::cases(), 'value')));
+        if ($list === false) {
+            # Oracle is opt-in: few packages run its server.
+            $defaults = \array_filter(Driver::cases(), static fn(Driver $d): bool => $d !== Driver::Oracle);
+            $list = $this->get('DB_DRIVERS', \implode(',', \array_column($defaults, 'value')));
+        }
 
         $drivers = [];
         foreach (\explode(',', $list) as $value) {

@@ -68,7 +68,8 @@ A variant of an in-memory SQLite driver is a separate, empty database.
 
 ## `Driver` enum
 
-`SQLite`, `MySQL`, `Postgres`, `SQLServer` (values `sqlite`, `mysql`, `postgres`, `sqlserver`).
+`SQLite`, `MySQL`, `Postgres`, `SQLServer`, `Oracle` (values `sqlite`, `mysql`, `postgres`, `sqlserver`, `oracle`;
+Oracle is opt-in, see `DB_DRIVERS`).
 `pick(default: …, <value>: …)`, `supports(Feature)`, `quote($id)`, `quotes()`, `config(?Env)`,
 `suiteName($kind)`, `wrapDriverClass()`. The `Database\Feature` enum (unrelated to the suite kind):
 `Returning`, `FullJoin`, `ForUpdate`, `Schemas`, `TransactionalDdl`.
@@ -88,9 +89,10 @@ The nearest level wins: method attributes over class attributes, a class over it
 ## Assertions (argument order: actual, expected)
 
 - `SqlAssert::same($queryOrSql, 'SELECT * FROM {users}', ?driver)`, `sameParameters($query, [1])`,
-  `sameWithParameters($query, $sql, $params)`. Without a driver and outside a suite, quotes are stripped.
+  `sameWithParameters($query, $sql, $params)`. Without a driver and outside a suite, quotes are stripped. On
+  Oracle, an `AS` before any quoted alias is dropped from both sides (Oracle takes none before a table alias).
 - `QueryAssert::reads(1, fn)`, `writes(2, fn)`, `count($reads, $writes, fn)`, `none(fn)` — return the
-  callback's result. Writes are `INSERT`/`UPDATE`/`DELETE`; Postgres catalog queries are not counted.
+  callback's result. Writes are `INSERT`/`UPDATE`/`DELETE`/`MERGE`; Postgres and Oracle catalog queries are not counted.
 - `SchemaAssert::sameAsInDb($schema)` — declared table equals the database's; `sameColumn`, `sameIndex`,
   `sameForeignKey`.
 
@@ -98,7 +100,7 @@ The nearest level wins: method attributes over class attributes, a class over it
 
 | Variable | Default | Effect |
 |---|---|---|
-| `DB_DRIVERS` | `sqlite,mysql,postgres,sqlserver` | driver suites `Config` registers (`DB` is a deprecated alias) |
+| `DB_DRIVERS` | `sqlite,mysql,postgres,sqlserver` | driver suites `Config` registers; add `oracle` for Oracle (`DB` is a deprecated alias) |
 | `DB_REQUIRED` | `0` | `1`: unreachable database fails instead of skipping |
 | `DB_SQLITE_FILE` | empty (in-memory) | SQLite file for debugging |
 | `DB_<DRIVER>_{HOST,PORT,DATABASE,USER,PASSWORD,IMAGE}` | see `resources/docker/.env` | connection and docker image |

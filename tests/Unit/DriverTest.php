@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cycle\Testing\Tests\Unit;
 
 use Cycle\Database\Config\MySQLDriverConfig;
+use Cycle\Database\Config\OracleDriverConfig;
 use Cycle\Database\Config\Postgres\TcpConnectionConfig as PostgresConnection;
 use Cycle\Database\Config\SQLite\FileConnectionConfig;
 use Cycle\Database\Config\SQLite\MemoryConnectionConfig;
@@ -13,6 +14,7 @@ use Cycle\Testing\Database\Driver;
 use Cycle\Testing\Database\Env;
 use Cycle\Testing\Database\Feature;
 use Cycle\Testing\Database\Mock\MySQLWrapDriver;
+use Cycle\Testing\Database\Mock\OracleWrapDriver;
 use Cycle\Testing\Database\Mock\PostgresWrapDriver;
 use Cycle\Testing\Database\Mock\SQLiteWrapDriver;
 use Cycle\Testing\Database\Mock\SQLServerWrapDriver;
@@ -46,6 +48,7 @@ final class DriverTest
         Assert::same(Driver::MySQL->quote('t'), '`t`');
         Assert::same(Driver::SQLServer->quote('t'), '[t]');
         Assert::same(Driver::Postgres->quote('t'), '"t"');
+        Assert::same(Driver::Oracle->quote('t'), '"t"');
     }
 
     public function namesSuiteAndFolder(): void
@@ -69,9 +72,9 @@ final class DriverTest
         }
 
         Assert::same($matrix, [
-            'Returning' => ['sqlite', 'postgres', 'sqlserver'],
-            'FullJoin' => ['postgres', 'sqlserver'],
-            'ForUpdate' => ['mysql', 'postgres', 'sqlserver'],
+            'Returning' => ['sqlite', 'postgres', 'sqlserver', 'oracle'],
+            'FullJoin' => ['postgres', 'sqlserver', 'oracle'],
+            'ForUpdate' => ['mysql', 'postgres', 'sqlserver', 'oracle'],
             'Schemas' => ['postgres', 'sqlserver'],
             'TransactionalDdl' => ['sqlite', 'postgres'],
         ]);
@@ -87,6 +90,7 @@ final class DriverTest
         Assert::same(Driver::MySQL->wrapDriverClass(), MySQLWrapDriver::class);
         Assert::same(Driver::Postgres->wrapDriverClass(), PostgresWrapDriver::class);
         Assert::same(Driver::SQLServer->wrapDriverClass(), SQLServerWrapDriver::class);
+        Assert::same(Driver::Oracle->wrapDriverClass(), OracleWrapDriver::class);
     }
 
     public function serverConnectionsTimeOutQuickly(): void
@@ -105,6 +109,28 @@ final class DriverTest
         Assert::same($config->driver, MySQLWrapDriver::class);
         Assert::string($config->connection->getDsn())->contains('host=db');
         Assert::true($config->options['logInterpolatedQueries']);
+    }
+
+    public function oracleConfigReadsEnv(): void
+    {
+        $env = (new Env())->with([
+            'DB_ORACLE_DATABASE' => 'FREE',
+            'DB_ORACLE_HOST' => 'db',
+            'DB_ORACLE_PORT' => '1522',
+            'DB_ORACLE_USER' => 'u',
+            'DB_ORACLE_PASSWORD' => 'p',
+        ]);
+        if (!\class_exists(OracleDriverConfig::class)) {
+            # cycle/database ships its Oracle driver after this package's release.
+            Expect::exception(\LogicException::class)->withMessage(
+                'The Oracle driver needs a cycle/database release that ships it.',
+            );
+        }
+
+        $config = Driver::Oracle->config($env);
+
+        Assert::instanceOf($config, OracleDriverConfig::class);
+        Assert::string($config->connection->getDsn())->contains('//db:1522/FREE');
     }
 
     public function sqliteFileIsOptional(): void
