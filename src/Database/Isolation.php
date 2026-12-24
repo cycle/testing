@@ -14,7 +14,7 @@ enum Isolation
 {
     /**
      * After the test, drop every foreign key and table in every database of the layout. An in-memory
-     * SQLite connection is closed instead, which leaves an empty database. Safe for DDL, which MySQL,
+     * SQLite connection is closed instead, which leaves an empty database. Safe for DDL, which MySQL, MariaDB,
      * SQLServer and Oracle commit implicitly.
      */
     case DropTables;

@@ -26,7 +26,7 @@ enum Feature
     case Schemas;
 
     /**
-     * DDL inside a transaction is rolled back with it; MySQL, SQLServer and Oracle commit DDL implicitly.
+     * DDL inside a transaction is rolled back with it; MySQL, MariaDB, SQLServer and Oracle commit DDL implicitly.
      */
     case TransactionalDdl;
 
@@ -39,7 +39,7 @@ enum Feature
             self::Returning => [Driver::SQLite, Driver::Postgres, Driver::SQLServer, Driver::Oracle],
             self::FullJoin => [Driver::Postgres, Driver::SQLServer, Driver::Oracle],
             self::Schemas => [Driver::Postgres, Driver::SQLServer],
-            self::ForUpdate => [Driver::MySQL, Driver::Postgres, Driver::SQLServer, Driver::Oracle],
+            self::ForUpdate => [Driver::MySQL, Driver::MariaDB, Driver::Postgres, Driver::SQLServer, Driver::Oracle],
             self::TransactionalDdl => [Driver::SQLite, Driver::Postgres],
         };
     }

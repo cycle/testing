@@ -41,7 +41,7 @@ final class EnvTest
     {
         $env = Env::fromFile(Env::DEFAULTS_FILE);
 
-        foreach (['MYSQL', 'POSTGRES', 'SQLSERVER', 'ORACLE'] as $driver) {
+        foreach (['MYSQL', 'MARIADB', 'POSTGRES', 'SQLSERVER', 'ORACLE'] as $driver) {
             foreach (['HOST', 'PORT', 'DATABASE', 'USER', 'PASSWORD', 'IMAGE'] as $key) {
                 Assert::notSame($env->get("DB_{$driver}_{$key}"), '');
             }
@@ -78,12 +78,12 @@ final class EnvTest
         Assert::same((new Env())->get('CYCLE_TESTING_PROBE', 'fallback'), 'fallback');
     }
 
-    public function everyDriverButOracleByDefault(): void
+    public function everyDriverButMariadbAndOracleByDefault(): void
     {
         Assert::same((new Env())->drivers(), [Driver::SQLite, Driver::MySQL, Driver::Postgres, Driver::SQLServer]);
     }
 
-    public function shippedDefaultsLeaveOracleOut(): void
+    public function shippedDefaultsLeaveMariadbAndOracleOut(): void
     {
         Assert::same(
             Env::fromFile(Env::DEFAULTS_FILE)->drivers(),
@@ -91,11 +91,11 @@ final class EnvTest
         );
     }
 
-    public function oracleIsOptIn(): void
+    public function mariadbAndOracleAreOptIn(): void
     {
-        \putenv('DB_DRIVERS=sqlite,oracle');
+        \putenv('DB_DRIVERS=sqlite,mariadb,oracle');
 
-        Assert::same((new Env())->drivers(), [Driver::SQLite, Driver::Oracle]);
+        Assert::same((new Env())->drivers(), [Driver::SQLite, Driver::MariaDB, Driver::Oracle]);
     }
 
     /**

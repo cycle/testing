@@ -26,10 +26,10 @@
   </file>
   <file src="src/Database/Driver.php">
     <ArgumentTypeCoercion>
-      <code><![CDATA[$env->get('DB_MYSQL_DATABASE')]]></code>
-      <code><![CDATA[$env->get('DB_MYSQL_HOST')]]></code>
-      <code><![CDATA[$env->get('DB_MYSQL_PASSWORD')]]></code>
-      <code><![CDATA[$env->get('DB_MYSQL_USER')]]></code>
+      <code><![CDATA[$env->get("DB_{$key}_DATABASE")]]></code>
+      <code><![CDATA[$env->get("DB_{$key}_HOST")]]></code>
+      <code><![CDATA[$env->get("DB_{$key}_PASSWORD")]]></code>
+      <code><![CDATA[$env->get("DB_{$key}_USER")]]></code>
       <code><![CDATA[$env->get('DB_POSTGRES_DATABASE')]]></code>
       <code><![CDATA[$env->get('DB_POSTGRES_HOST')]]></code>
       <code><![CDATA[$env->get('DB_POSTGRES_PASSWORD')]]></code>
@@ -38,7 +38,7 @@
       <code><![CDATA[$env->get('DB_SQLSERVER_HOST')]]></code>
       <code><![CDATA[$env->get('DB_SQLSERVER_PASSWORD')]]></code>
       <code><![CDATA[$env->get('DB_SQLSERVER_USER')]]></code>
-      <code><![CDATA[(int) $env->get('DB_MYSQL_PORT')]]></code>
+      <code><![CDATA[(int) $env->get("DB_{$key}_PORT")]]></code>
       <code><![CDATA[(int) $env->get('DB_POSTGRES_PORT')]]></code>
       <code><![CDATA[(int) $env->get('DB_SQLSERVER_PORT')]]></code>
     </ArgumentTypeCoercion>

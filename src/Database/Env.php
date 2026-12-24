@@ -107,8 +107,11 @@ final class Env
         }
 
         if ($list === false) {
-            # Oracle is opt-in: few packages run its server.
-            $defaults = \array_filter(Driver::cases(), static fn(Driver $d): bool => $d !== Driver::Oracle);
+            # MariaDB and Oracle are opt-in: few packages run their servers.
+            $defaults = \array_filter(
+                Driver::cases(),
+                static fn(Driver $d): bool => !\in_array($d, [Driver::MariaDB, Driver::Oracle], true),
+            );
             $list = $this->get('DB_DRIVERS', \implode(',', \array_column($defaults, 'value')));
         }
 
