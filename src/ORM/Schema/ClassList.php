@@ -25,16 +25,17 @@ final class ClassList implements ClassesInterface
     /**
      * Untyped: spiral/tokenizer 2.x declares `$target` without a type.
      *
-     * @param object|string|null $target
+     * @param object|class-string|null $target
      * @return array<class-string, \ReflectionClass<object>>
      */
     #[\Override]
     public function getClasses($target = null): array
     {
+        $target = $target === null ? null : new \ReflectionClass($target);
         $result = [];
         foreach ($this->classes as $class) {
             $reflection = new \ReflectionClass($class);
-            if ($target === null || $reflection->isSubclassOf($target) || $reflection->getName() === (\is_object($target) ? $target::class : $target)) {
+            if ($target === null || $reflection->isSubclassOf($target) || $reflection->getName() === $target->getName()) {
                 $result[$reflection->getName()] = $reflection;
             }
         }

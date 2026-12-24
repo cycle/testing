@@ -90,11 +90,6 @@
       <code><![CDATA[$heap]]></code>
     </RawObjectIteration>
   </file>
-  <file src="src/ORM/Schema/ClassList.php">
-    <ArgumentTypeCoercion>
-      <code><![CDATA[$target]]></code>
-    </ArgumentTypeCoercion>
-  </file>
   <file src="src/Regression/CaseGenerator.php">
     <LessSpecificReturnStatement>
       <code><![CDATA[$issue]]></code>
