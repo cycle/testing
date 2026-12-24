@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace Cycle\Testing\Tests\Unit;
 
+use Cycle\Database\Config\SQLiteDriverConfig;
+use Cycle\Database\Driver\SQLite\SQLiteCompiler;
+use Cycle\Database\Driver\SQLite\SQLiteHandler;
 use Cycle\Database\Injection\Fragment;
+use Cycle\Database\Query\QueryBuilder;
 use Cycle\Testing\Database\Assert\SqlAssert;
+use Cycle\Testing\Database\ConnectionPool;
 use Cycle\Testing\Database\Driver;
+use Cycle\Testing\Database\Internal\Current;
 use Cycle\Testing\Database\Memory;
+use Cycle\Testing\Database\Mock\StubDriver;
 use Testo\Assert;
 use Testo\Assert\State\Assertion\AssertionException;
 use Testo\Expect;
@@ -20,6 +27,69 @@ final class SqlAssertTest
     {
         SqlAssert::same('SELECT `a` FROM `t`', 'SELECT {a}  FROM {t}', Driver::MySQL);
         SqlAssert::same("SELECT [a]\nFROM [t]", 'SELECT {a} FROM {t}', Driver::SQLServer);
+    }
+
+    public function oracleIgnoresTheAsBeforeAQuotedAlias(): void
+    {
+        $expected = 'SELECT {u}.{id} AS {key} FROM {users} AS {u} JOIN (SELECT 1) AS {s} ON 1 = 1';
+
+        SqlAssert::same('SELECT "u"."id" "key" FROM "users" "u" JOIN (SELECT 1) "s" ON 1 = 1', $expected, Driver::Oracle);
+        SqlAssert::same('SELECT "u"."id" as "key" FROM "users" "u" JOIN (SELECT 1)"s" ON 1 = 1', $expected, Driver::Oracle);
+    }
+
+    public function oracleConnectionIgnoresTheAs(): void
+    {
+        $oracle = new class extends StubDriver {
+            public function __construct()
+            {
+                parent::__construct(
+                    new SQLiteDriverConfig(),
+                    new SQLiteHandler(),
+                    new SQLiteCompiler('""'),
+                    QueryBuilder::defaultBuilder(),
+                );
+            }
+
+            #[\Override]
+            public function getType(): string
+            {
+                return 'Oracle';
+            }
+        };
+
+        SqlAssert::same('SELECT * FROM "users" "u"', 'SELECT * FROM {users} AS {u}', $oracle);
+    }
+
+    public function oracleSuiteIgnoresTheAsWithoutAGivenDriver(): void
+    {
+        $outer = Current::$pool;
+        Current::$pool = new ConnectionPool(Driver::Oracle);
+        try {
+            SqlAssert::same('SELECT * FROM "users" "u"', 'SELECT * FROM {users} AS {u}');
+        } finally {
+            Current::$pool = $outer;
+        }
+    }
+
+    public function otherDriversKeepTheAs(): never
+    {
+        Expect::exception(AssertionException::class);
+
+        SqlAssert::same('SELECT * FROM "users" "u"', 'SELECT * FROM {users} AS {u}', Driver::Postgres);
+    }
+
+    public function oracleKeepsAsBeforeAnUnquotedWord(): never
+    {
+        Expect::exception(AssertionException::class);
+
+        SqlAssert::same('SELECT "id" FROM "t" ORDER BY "id" ASC', 'SELECT {id} FROM {t} ORDER BY {id} C', Driver::Oracle);
+    }
+
+    public function oracleKeepsAsAfterAnUnquotedWord(): never
+    {
+        Expect::exception(AssertionException::class);
+
+        SqlAssert::same('SELECT 1 AS "x"', 'SELECT 1 {x}', Driver::Oracle);
     }
 
     public function withoutDriverQuotesAreIgnored(): void

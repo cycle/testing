@@ -20,12 +20,13 @@ final class QueryLogTest
         $log->info('Begin transaction');
         $log->info('INSERT INTO t VALUES (1)', ['elapsed' => 0.1]);
         $log->info('  update t SET a = 1', ['elapsed' => 0.1]);
-        $log->info('SELECT * FROM t', ['elapsed' => 0.1]);
+        $log->info('MERGE INTO "t" USING (SELECT 1 FROM DUAL) "s" ON (1 = 1)', ['elapsed' => 0.1]);
+        $log->info("SELECT * FROM t WHERE s = 'update'", ['elapsed' => 0.1]);
         $log->info('SELECT * FROM information_schema.tables', ['elapsed' => 0.1]);
 
-        Assert::same($log->countWrites(), 2);
+        Assert::same($log->countWrites(), 3);
         Assert::same($log->countReads(), 1);
-        Assert::count($log->queries(), 3);
+        Assert::count($log->queries(), 4);
 
         $log->reset();
         Assert::same($log->countReads() + $log->countWrites(), 0);
@@ -165,6 +166,17 @@ final class QueryLogTest
         }
 
         Assert::same($log->countReads(), 0);
+    }
+
+    public function oracleDictionaryQueriesAreNotCounted(): void
+    {
+        $log = new QueryLog();
+        foreach (['USER_TABLES', 'USER_TAB_COLUMNS', 'USER_INDEXES', 'USER_CONSTRAINTS'] as $view) {
+            $log->info("SELECT COUNT(*) FROM \"{$view}\" WHERE \"TABLE_NAME\" = 'users'", ['elapsed' => 0.1]);
+        }
+        $log->info('SELECT * FROM "user_tables_archive"', ['elapsed' => 0.1]);
+
+        Assert::same($log->countReads(), 1);
     }
 
     public function queryAssertOnRealDriver(): void

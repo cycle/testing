@@ -51,7 +51,9 @@ services:
       retries: 40
       start_period: 20s
 
+  # Opt-in: `up` with no service names skips it; name it, or set COMPOSE_PROFILES=oracle.
   oracle:
+    profiles: [oracle]
     image: ${DB_ORACLE_IMAGE}
     environment:
       ORACLE_PASSWORD: ${DB_ORACLE_PASSWORD}
@@ -60,7 +62,8 @@ services:
     ports:
       - "${DB_ORACLE_PORT}:1521"
     healthcheck:
-      test: ["CMD", "healthcheck.sh"]
+      # healthcheck.sh turns healthy before the image creates APP_USER: log in as it too.
+      test: ["CMD-SHELL", "healthcheck.sh && echo exit | sqlplus -s -L \"$$APP_USER/$$APP_USER_PASSWORD@localhost/${DB_ORACLE_DATABASE}\" > /dev/null"]
       interval: 5s
       timeout: 5s
       retries: 60

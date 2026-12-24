@@ -41,7 +41,7 @@ final class EnvTest
     {
         $env = Env::fromFile(Env::DEFAULTS_FILE);
 
-        foreach (['MYSQL', 'POSTGRES', 'SQLSERVER'] as $driver) {
+        foreach (['MYSQL', 'POSTGRES', 'SQLSERVER', 'ORACLE'] as $driver) {
             foreach (['HOST', 'PORT', 'DATABASE', 'USER', 'PASSWORD', 'IMAGE'] as $key) {
                 Assert::notSame($env->get("DB_{$driver}_{$key}"), '');
             }
@@ -78,9 +78,24 @@ final class EnvTest
         Assert::same((new Env())->get('CYCLE_TESTING_PROBE', 'fallback'), 'fallback');
     }
 
-    public function everyDriverByDefault(): void
+    public function everyDriverButOracleByDefault(): void
     {
-        Assert::same((new Env())->drivers(), Driver::cases());
+        Assert::same((new Env())->drivers(), [Driver::SQLite, Driver::MySQL, Driver::Postgres, Driver::SQLServer]);
+    }
+
+    public function shippedDefaultsLeaveOracleOut(): void
+    {
+        Assert::same(
+            Env::fromFile(Env::DEFAULTS_FILE)->drivers(),
+            [Driver::SQLite, Driver::MySQL, Driver::Postgres, Driver::SQLServer],
+        );
+    }
+
+    public function oracleIsOptIn(): void
+    {
+        \putenv('DB_DRIVERS=sqlite,oracle');
+
+        Assert::same((new Env())->drivers(), [Driver::SQLite, Driver::Oracle]);
     }
 
     /**
@@ -126,9 +141,9 @@ final class EnvTest
 
     public function unknownDriverFails(): never
     {
-        \putenv('DB_DRIVERS=sqlite,oracle');
+        \putenv('DB_DRIVERS=sqlite,db2');
 
-        Expect::exception(\InvalidArgumentException::class)->withMessage('Unknown driver `oracle` in DB_DRIVERS.');
+        Expect::exception(\InvalidArgumentException::class)->withMessage('Unknown driver `db2` in DB_DRIVERS.');
 
         (new Env())->drivers();
     }

@@ -64,10 +64,13 @@ final class WrapDriverTest extends DatabaseTestCase
         });
 
         $this->database->table('called')->insertOne(['name' => 'a']);
-        $rows = $this->database->query('SELECT name FROM called WHERE name = ?', ['a'])->fetchAll();
+        # Quoted: Oracle folds an unquoted name to upper case, and the table was created quoted.
+        $name = $this->driver->quote('name');
+        $sql = \sprintf('SELECT %s FROM %s WHERE %s = ?', $name, $this->driver->quote('called'), $name);
+        $rows = $this->database->query($sql, ['a'])->fetchAll();
 
         Assert::count(\preg_grep('~^\s*INSERT INTO~i', $seen), 1);
-        Assert::string(\end($seen))->contains('WHERE name = ?');
+        Assert::same(\end($seen), $sql);
         Assert::same($rows, [['name' => 'a']]);
     }
 

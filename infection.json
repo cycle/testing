@@ -17,6 +17,11 @@
     },
     "mutators": {
         "@default": true,
+        "CastString": {
+            "ignoreSourceCodeByRegex": [
+                ".*\\(string\\) \\\\preg_replace\\(.*"
+            ]
+        },
         "IncrementInteger": {
             "ignoreSourceCodeByRegex": [
                 ".*limit: 1.*"
@@ -25,6 +30,11 @@
         "LogicalAnd": {
             "ignoreSourceCodeByRegex": [
                 ".*\\$a::class === \\$b::class && \\$a == \\$b.*"
+            ]
+        },
+        "NullSafePropertyCall": {
+            "ignoreSourceCodeByRegex": [
+                ".*\\?\\?= Current::\\$pool\\?->driver;.*"
             ]
         },
         "UnwrapArrayValues": {

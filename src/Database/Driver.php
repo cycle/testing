@@ -38,7 +38,8 @@ enum Driver: string
     case Oracle = 'oracle';
 
     /**
-     * Connection timeout in seconds; an unreachable server fails the availability probe within it.
+     * Connection timeout in seconds; an unreachable server fails the availability probe within it. Oracle
+     * gets none: pdo_oci has no connect timeout, so a filtered host hangs for the client default.
      */
     public const CONNECT_TIMEOUT = 2;
 
@@ -66,7 +67,7 @@ enum Driver: string
      *
      * @param class-string<DriverInterface>|null $driverClass Replaces the default driver class,
      *        e.g. with a wrap driver.
-     * @return MySQLDriverConfig|PostgresDriverConfig|SQLServerDriverConfig|SQLiteDriverConfig
+     * @return MySQLDriverConfig|PostgresDriverConfig|SQLServerDriverConfig|SQLiteDriverConfig|OracleDriverConfig
      */
     public function config(?Env $env = null, ?string $driverClass = null): DriverConfig
     {
@@ -119,7 +120,7 @@ enum Driver: string
                 ),
                 options: $options,
             ),
-            self::Oracle => new OracleDriverConfig(
+            self::Oracle => \class_exists(OracleDriverConfig::class) ? new OracleDriverConfig(
                 connection: new OracleConnection(
                     service: $env->get('DB_ORACLE_DATABASE'),
                     host: $env->get('DB_ORACLE_HOST'),
@@ -128,7 +129,7 @@ enum Driver: string
                     password: $env->get('DB_ORACLE_PASSWORD'),
                 ),
                 options: $options,
-            ),
+            ) : throw new \LogicException('The Oracle driver needs a cycle/database release that ships it.'),
         };
 
         $driverClass === null or $config->driver = $driverClass;

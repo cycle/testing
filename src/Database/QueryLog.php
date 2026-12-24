@@ -12,8 +12,9 @@ use Psr\Log\LogLevel;
  * PSR-3 logger attached to every pooled driver: counts and records the executed queries.
  *
  * A message counts as a query only when its context carries `elapsed`, which the driver adds for executed
- * statements and not for transaction notices. `INSERT`, `UPDATE` and `DELETE` are writes; everything else is
- * a read, except Postgres catalog introspection, which the driver runs on its own.
+ * statements and not for transaction notices. `INSERT`, `UPDATE`, `DELETE` and `MERGE` (an upsert on SQLServer
+ * and Oracle) are writes; everything else is a read, except the catalog introspection that the Postgres and
+ * Oracle drivers run on their own.
  *
  * Messages are forwarded to {@see self::forwardTo()}: the harness sends queries to `query.sql/ct` and the
  * driver's notices (transactions, savepoints, insert IDs) to `query.sql/nt`, which attach them to the running
@@ -22,6 +23,12 @@ use Psr\Log\LogLevel;
  */
 final class QueryLog extends AbstractLogger
 {
+    /** Lowercase markers of the catalog queries the Postgres and Oracle drivers run on their own. */
+    private const INTROSPECTION = [
+        'tc.constraint_name', 'pg_indexes', 'pg_constraint', 'information_schema', 'pg_class',
+        '"user_tables"', '"user_tab_columns"', '"user_indexes"', '"user_constraints"',
+    ];
+
     private int $reads = 0;
     private int $writes = 0;
     private int $readMark = 0;
@@ -80,9 +87,9 @@ final class QueryLog extends AbstractLogger
             : $this->forwardQueries?->log($level, $message, $context);
 
         $sql = \strtolower(\ltrim($message));
-        if (\str_starts_with($sql, 'insert') || \str_starts_with($sql, 'update') || \str_starts_with($sql, 'delete')) {
+        if (\preg_match('/^(insert|update|delete|merge)\b/', $sql) === 1) {
             ++$this->writes;
-        } elseif (self::isPostgresIntrospection($sql)) {
+        } elseif (self::isIntrospection($sql)) {
             return;
         } else {
             ++$this->reads;
@@ -187,9 +194,9 @@ final class QueryLog extends AbstractLogger
         ], true);
     }
 
-    private static function isPostgresIntrospection(string $sql): bool
+    private static function isIntrospection(string $sql): bool
     {
-        foreach (['tc.constraint_name', 'pg_indexes', 'pg_constraint', 'information_schema', 'pg_class'] as $marker) {
+        foreach (self::INTROSPECTION as $marker) {
             if (\str_contains($sql, $marker)) {
                 return true;
             }

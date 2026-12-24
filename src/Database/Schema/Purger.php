@@ -50,7 +50,8 @@ final class Purger
     public static function dropTables(DriverInterface $driver): void
     {
         # The schema handler resets this cache when it drops a table; the raw DROP below does not.
-        ($driver instanceof PostgresDriver || $driver instanceof OracleDriver) and $driver->resetPrimaryKeys();
+        $driver instanceof PostgresDriver and $driver->resetPrimaryKeys();
+        $driver instanceof OracleDriver and $driver->resetPrimaryKeys();
         $tables = $driver->getSchemaHandler()->getTableNames();
         if ($tables === []) {
             return;
@@ -66,11 +67,7 @@ final class Purger
             ),
             $driver instanceof PostgresDriver => $driver->execute("DROP TABLE {$list} CASCADE"),
             $driver instanceof SQLServerDriver => self::dropSqlServer($driver, $list),
-            # Oracle drops one table per statement; PURGE keeps it out of the recycle bin.
-            $driver instanceof OracleDriver => \array_map(
-                static fn(string $t): int => $driver->execute('DROP TABLE ' . self::quote($driver, $t) . ' CASCADE CONSTRAINTS PURGE'),
-                $tables,
-            ),
+            $driver instanceof OracleDriver => self::dropOracle($driver, $tables),
             $driver instanceof SQLiteDriver => self::withoutChecks(
                 $driver,
                 'PRAGMA foreign_keys = OFF',
@@ -118,6 +115,18 @@ final class Purger
         }
 
         $driver->execute("DROP TABLE {$list}");
+    }
+
+    /**
+     * Oracle drops one table per statement; PURGE keeps it out of the recycle bin.
+     *
+     * @param array<string> $tables
+     */
+    private static function dropOracle(DriverInterface $driver, array $tables): void
+    {
+        foreach ($tables as $table) {
+            $driver->execute(\sprintf('DROP TABLE %s CASCADE CONSTRAINTS PURGE', self::quote($driver, $table)));
+        }
     }
 
     /**

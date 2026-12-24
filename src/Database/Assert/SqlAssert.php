@@ -20,8 +20,8 @@ use Testo\Common\Attribute\AssertMethod;
  * Write the expected SQL with `{` and `}` around identifiers: `SELECT * FROM {users}`. They become the
  * driver's quotes (`"users"`, `` `users` ``, `[users]`), and whitespace is ignored on both sides. The
  * driver is the given one, else the running suite's; with neither, identifier quotes are stripped from
- * both sides instead. On Oracle, which takes no `AS` before a table alias, the keyword before a quoted alias is
- * dropped from both sides.
+ * both sides instead. On Oracle, which takes no `AS` before a table alias, an `AS` before any quoted
+ * alias is dropped from both sides.
  */
 final class SqlAssert
 {
@@ -33,6 +33,7 @@ final class SqlAssert
         string $message = '',
     ): void {
         $actual = $actual instanceof ActiveQuery ? $actual->sqlStatement() : (string) $actual;
+        $driver ??= Current::$pool?->driver;
         $quotes = self::quotes($driver);
 
         if ($quotes === null) {
@@ -43,14 +44,9 @@ final class SqlAssert
         }
 
         $expected = \str_replace(['{', '}'], $quotes, $expected);
-        $squash = static fn(string $sql): string => (string) \preg_replace('/\s+/', '', $sql);
-
-        if (self::isOracle($driver)) {
-            # Oracle takes no AS before a table alias: the expected SQL of every driver writes one, so
-            # the keyword before any quoted alias goes on both sides.
-            $plain = $squash;
-            $squash = static fn(string $sql): string => (string) \preg_replace('/(?<=["\)])AS(?=")/i', '', $plain($sql));
-        }
+        # Oracle takes no AS before a table alias, while the expected SQL of every driver writes one.
+        $pattern = self::isOracle($driver) ? '/(?<=[")])\s*AS\s*(?=")|\s+/i' : '/\s+/';
+        $squash = static fn(string $sql): string => (string) \preg_replace($pattern, '', $sql);
         Assert::same($squash($actual), $squash($expected), $message);
     }
 
@@ -87,20 +83,16 @@ final class SqlAssert
         self::sameParameters($query, $parameters);
     }
 
-    /**
-     * @return array{0: string, 1: string}|null
-     */
     private static function isOracle(Driver|DriverInterface|null $driver): bool
     {
-        $driver ??= Current::$pool?->driver;
-
         return $driver === Driver::Oracle || ($driver instanceof DriverInterface && $driver->getType() === 'Oracle');
     }
 
+    /**
+     * @return array{0: string, 1: string}|null
+     */
     private static function quotes(Driver|DriverInterface|null $driver): ?array
     {
-        $driver ??= Current::$pool?->driver;
-
         return match (true) {
             $driver instanceof Driver => $driver->quotes(),
             $driver instanceof DriverInterface => \explode('\a', $driver->getQueryCompiler()->quoteIdentifier('\a'), 2) + [1 => ''],

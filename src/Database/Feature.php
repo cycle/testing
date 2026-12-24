@@ -10,7 +10,7 @@ namespace Cycle\Testing\Database;
 enum Feature
 {
     /**
-     * `INSERT … RETURNING` (SQLServer: `OUTPUT`).
+     * `INSERT … RETURNING` (SQLServer: `OUTPUT`; Oracle: `RETURNING … INTO`, single-row inserts only).
      */
     case Returning;
     case FullJoin;
@@ -26,7 +26,7 @@ enum Feature
     case Schemas;
 
     /**
-     * DDL inside a transaction is rolled back with it; MySQL and SQLServer commit DDL implicitly.
+     * DDL inside a transaction is rolled back with it; MySQL, SQLServer and Oracle commit DDL implicitly.
      */
     case TransactionalDdl;
 

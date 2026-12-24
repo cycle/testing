@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cycle\Testing\Database\Internal;
 
 use Cycle\Database\Driver\DriverInterface;
+use Cycle\Database\Driver\Oracle\OracleDriver;
 use Cycle\Database\Driver\Postgres\PostgresDriver;
 use Cycle\Testing\Database\Attribute\Isolate;
 use Cycle\Testing\Database\Attribute\WrapDriver;
@@ -176,12 +177,14 @@ final class DatabaseInterceptor implements TestSuiteRunInterceptor, TestCaseRunI
 
             return null;
         } catch (\Throwable $e) {
-            return \sprintf(
-                '%s at %s is unreachable: %s',
-                $this->pool->driver->name,
-                $this->pool->driver->config($this->pool->env)->connection->getDsn(),
-                $e->getMessage(),
-            );
+            try {
+                $dsn = $this->pool->driver->config($this->pool->env)->connection->getDsn();
+            } catch (\Throwable) {
+                # Building the config is what failed, e.g. a driver missing from cycle/database.
+                return \sprintf('%s is unavailable: %s', $this->pool->driver->name, $e->getMessage());
+            }
+
+            return \sprintf('%s at %s is unreachable: %s', $this->pool->driver->name, $dsn, $e->getMessage());
         }
     }
 
@@ -200,6 +203,7 @@ final class DatabaseInterceptor implements TestSuiteRunInterceptor, TestCaseRunI
         # Variants from `db()` share the server, so their caches of the dropped tables are stale too.
         foreach ($this->pool->drivers() as $driver) {
             $driver instanceof PostgresDriver and $driver->resetPrimaryKeys();
+            $driver instanceof OracleDriver and $driver->resetPrimaryKeys();
         }
     }
 
