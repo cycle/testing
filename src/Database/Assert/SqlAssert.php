@@ -20,7 +20,8 @@ use Testo\Common\Attribute\AssertMethod;
  * Write the expected SQL with `{` and `}` around identifiers: `SELECT * FROM {users}`. They become the
  * driver's quotes (`"users"`, `` `users` ``, `[users]`), and whitespace is ignored on both sides. The
  * driver is the given one, else the running suite's; with neither, identifier quotes are stripped from
- * both sides instead.
+ * both sides instead. On Oracle, which takes no `AS` before a table alias, the keyword before a quoted alias is
+ * dropped from both sides.
  */
 final class SqlAssert
 {
@@ -43,6 +44,13 @@ final class SqlAssert
 
         $expected = \str_replace(['{', '}'], $quotes, $expected);
         $squash = static fn(string $sql): string => (string) \preg_replace('/\s+/', '', $sql);
+
+        if (self::isOracle($driver)) {
+            # Oracle takes no AS before a table alias: the expected SQL of every driver writes one, so
+            # the keyword before any quoted alias goes on both sides.
+            $plain = $squash;
+            $squash = static fn(string $sql): string => (string) \preg_replace('/(?<=["\)])AS(?=")/i', '', $plain($sql));
+        }
         Assert::same($squash($actual), $squash($expected), $message);
     }
 
@@ -82,6 +90,13 @@ final class SqlAssert
     /**
      * @return array{string, string}|null
      */
+    private static function isOracle(Driver|DriverInterface|null $driver): bool
+    {
+        $driver ??= Current::$pool?->driver;
+
+        return $driver === Driver::Oracle || ($driver instanceof DriverInterface && $driver->getType() === 'Oracle');
+    }
+
     private static function quotes(Driver|DriverInterface|null $driver): ?array
     {
         $driver ??= Current::$pool?->driver;

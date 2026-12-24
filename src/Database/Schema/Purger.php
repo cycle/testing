@@ -8,6 +8,7 @@ use Cycle\Database\Database;
 use Cycle\Database\Driver\DriverInterface;
 use Cycle\Database\Driver\HandlerInterface;
 use Cycle\Database\Driver\MySQL\MySQLDriver;
+use Cycle\Database\Driver\Oracle\OracleDriver;
 use Cycle\Database\Driver\Postgres\PostgresDriver;
 use Cycle\Database\Driver\SQLite\SQLiteDriver;
 use Cycle\Database\Driver\SQLServer\SQLServerDriver;
@@ -49,7 +50,7 @@ final class Purger
     public static function dropTables(DriverInterface $driver): void
     {
         # The schema handler resets this cache when it drops a table; the raw DROP below does not.
-        $driver instanceof PostgresDriver and $driver->resetPrimaryKeys();
+        ($driver instanceof PostgresDriver || $driver instanceof OracleDriver) and $driver->resetPrimaryKeys();
         $tables = $driver->getSchemaHandler()->getTableNames();
         if ($tables === []) {
             return;
@@ -65,6 +66,11 @@ final class Purger
             ),
             $driver instanceof PostgresDriver => $driver->execute("DROP TABLE {$list} CASCADE"),
             $driver instanceof SQLServerDriver => self::dropSqlServer($driver, $list),
+            # Oracle drops one table per statement; PURGE keeps it out of the recycle bin.
+            $driver instanceof OracleDriver => \array_map(
+                static fn(string $t): int => $driver->execute('DROP TABLE ' . self::quote($driver, $t) . ' CASCADE CONSTRAINTS PURGE'),
+                $tables,
+            ),
             $driver instanceof SQLiteDriver => self::withoutChecks(
                 $driver,
                 'PRAGMA foreign_keys = OFF',

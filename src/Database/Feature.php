@@ -36,9 +36,10 @@ enum Feature
     public function drivers(): array
     {
         return match ($this) {
-            self::Returning => [Driver::SQLite, Driver::Postgres, Driver::SQLServer],
-            self::FullJoin, self::Schemas => [Driver::Postgres, Driver::SQLServer],
-            self::ForUpdate => [Driver::MySQL, Driver::Postgres, Driver::SQLServer],
+            self::Returning => [Driver::SQLite, Driver::Postgres, Driver::SQLServer, Driver::Oracle],
+            self::FullJoin => [Driver::Postgres, Driver::SQLServer, Driver::Oracle],
+            self::Schemas => [Driver::Postgres, Driver::SQLServer],
+            self::ForUpdate => [Driver::MySQL, Driver::Postgres, Driver::SQLServer, Driver::Oracle],
             self::TransactionalDdl => [Driver::SQLite, Driver::Postgres],
         };
     }

@@ -7,6 +7,8 @@ namespace Cycle\Testing\Database;
 use Cycle\Database\Config\DriverConfig;
 use Cycle\Database\Config\MySQL\TcpConnectionConfig as MySQLConnection;
 use Cycle\Database\Config\MySQLDriverConfig;
+use Cycle\Database\Config\Oracle\TcpConnectionConfig as OracleConnection;
+use Cycle\Database\Config\OracleDriverConfig;
 use Cycle\Database\Config\Postgres\TcpConnectionConfig as PostgresConnection;
 use Cycle\Database\Config\PostgresDriverConfig;
 use Cycle\Database\Config\SQLite\FileConnectionConfig;
@@ -16,6 +18,7 @@ use Cycle\Database\Config\SQLServer\TcpConnectionConfig as SQLServerConnection;
 use Cycle\Database\Config\SQLServerDriverConfig;
 use Cycle\Database\Driver\DriverInterface;
 use Cycle\Testing\Database\Mock\MySQLWrapDriver;
+use Cycle\Testing\Database\Mock\OracleWrapDriver;
 use Cycle\Testing\Database\Mock\PostgresWrapDriver;
 use Cycle\Testing\Database\Mock\SQLiteWrapDriver;
 use Cycle\Testing\Database\Mock\SQLServerWrapDriver;
@@ -32,6 +35,7 @@ enum Driver: string
     case MySQL = 'mysql';
     case Postgres = 'postgres';
     case SQLServer = 'sqlserver';
+    case Oracle = 'oracle';
 
     /**
      * Connection timeout in seconds; an unreachable server fails the availability probe within it.
@@ -114,6 +118,16 @@ enum Driver: string
                 ),
                 options: $options,
             ),
+            self::Oracle => new OracleDriverConfig(
+                connection: new OracleConnection(
+                    service: $env->get('DB_ORACLE_DATABASE'),
+                    host: $env->get('DB_ORACLE_HOST'),
+                    port: (int) $env->get('DB_ORACLE_PORT'),
+                    user: $env->get('DB_ORACLE_USER'),
+                    password: $env->get('DB_ORACLE_PASSWORD'),
+                ),
+                options: $options,
+            ),
         };
 
         $driverClass === null or $config->driver = $driverClass;
@@ -131,13 +145,14 @@ enum Driver: string
             self::MySQL => MySQLWrapDriver::class,
             self::Postgres => PostgresWrapDriver::class,
             self::SQLServer => SQLServerWrapDriver::class,
+            self::Oracle => OracleWrapDriver::class,
         };
     }
 
     /**
      * Select a value for this driver by named argument: `pick(default: 'A', sqlserver: 'B')`.
      *
-     * Keys are driver values (`sqlite`, `mysql`, `postgres`, `sqlserver`) or `default`.
+     * Keys are driver values (`sqlite`, `mysql`, `postgres`, `sqlserver`, `oracle`) or `default`.
      *
      * @throws \LogicException When neither this driver's key nor `default` is given.
      */
@@ -169,7 +184,7 @@ enum Driver: string
         return match ($this) {
             self::MySQL => ['`', '`'],
             self::SQLServer => ['[', ']'],
-            self::SQLite, self::Postgres => ['"', '"'],
+            self::SQLite, self::Postgres, self::Oracle => ['"', '"'],
         };
     }
 
