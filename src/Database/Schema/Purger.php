@@ -77,6 +77,9 @@ final class Purger
 
     /**
      * The first and last statements switch the checks off and back on, even when a drop fails.
+     *
+     * @param non-empty-string $off
+     * @param non-empty-string ...$statements
      */
     private static function withoutChecks(DriverInterface $driver, string $off, string ...$statements): void
     {
@@ -96,6 +99,7 @@ final class Purger
      */
     private static function dropSqlServer(DriverInterface $driver, string $list): void
     {
+        /** @var list<array{string, string, string}> $keys */
         $keys = $driver->query(
             'SELECT OBJECT_SCHEMA_NAME(parent_object_id), OBJECT_NAME(parent_object_id), name FROM sys.foreign_keys',
         )->fetchAll(\PDO::FETCH_NUM);

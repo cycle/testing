@@ -20,6 +20,7 @@ final class ExceptDriver implements DriverFilter
         $this->drivers = [$driver, ...\array_values($more)];
     }
 
+    #[\Override]
     public function allows(Driver $driver): bool
     {
         return !\in_array($driver, $this->drivers, true);

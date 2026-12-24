@@ -62,6 +62,7 @@ enum Driver: string
      *
      * @param class-string<DriverInterface>|null $driverClass Replaces the default driver class,
      *        e.g. with a wrap driver.
+     * @return MySQLDriverConfig|PostgresDriverConfig|SQLServerDriverConfig|SQLiteDriverConfig
      */
     public function config(?Env $env = null, ?string $driverClass = null): DriverConfig
     {

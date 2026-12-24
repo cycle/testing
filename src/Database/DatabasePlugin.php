@@ -28,6 +28,7 @@ use Testo\Pipeline\InterceptorCollector;
  */
 final class DatabasePlugin implements PluginConfigurator
 {
+    /** @var (\Closure(DatabaseContext): void)|null */
     private readonly ?\Closure $prepare;
 
     /**
@@ -44,6 +45,7 @@ final class DatabasePlugin implements PluginConfigurator
         $this->prepare = $prepare === null ? null : $prepare(...);
     }
 
+    #[\Override]
     public function configure(Container $container): void
     {
         $env = $this->env ?? Env::load();

@@ -48,7 +48,15 @@ final class SchemaSource
      */
     public static function fromFile(string $path): self
     {
-        return new self(static fn(): SchemaInterface => new Schema(require $path));
+        return new self(static function () use ($path): SchemaInterface {
+            /**
+             * @psalm-suppress UnresolvableInclude The caller names the file.
+             * @var array<non-empty-string, array<int, mixed>> $schema
+             */
+            $schema = require $path;
+
+            return new Schema($schema);
+        });
     }
 
     /**
@@ -68,6 +76,9 @@ final class SchemaSource
         return new self(static fn(Layout $suite): SchemaInterface => new Schema($compile(Memory::manager($layout ?? $suite))));
     }
 
+    /**
+     * @param self|SchemaInterface|array<non-empty-string, array<int, mixed>> $schema
+     */
     public static function of(self|SchemaInterface|array $schema): self
     {
         return match (true) {

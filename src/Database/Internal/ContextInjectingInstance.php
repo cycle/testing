@@ -22,6 +22,7 @@ final class ContextInjectingInstance implements CaseInstance
         private readonly DatabaseContext $context,
     ) {}
 
+    #[\Override]
     public function getInstance(): object
     {
         $instance = $this->inner->getInstance();
@@ -33,6 +34,7 @@ final class ContextInjectingInstance implements CaseInstance
         return $instance;
     }
 
+    #[\Override]
     public function hasInstance(): bool
     {
         return $this->inner->hasInstance();

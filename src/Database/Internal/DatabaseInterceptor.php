@@ -63,6 +63,7 @@ final class DatabaseInterceptor implements TestSuiteRunInterceptor, TestCaseRunI
         private readonly Messenger $messenger,
     ) {}
 
+    #[\Override]
     public function runTestSuite(SuiteInfo $info, callable $next): SuiteResult
     {
         Current::$pool = $this->pool;
@@ -96,6 +97,7 @@ final class DatabaseInterceptor implements TestSuiteRunInterceptor, TestCaseRunI
         }
     }
 
+    #[\Override]
     public function runTestCase(CaseInfo $info, callable $next): CaseResult
     {
         $class = $info->definition->reflection;
@@ -107,6 +109,7 @@ final class DatabaseInterceptor implements TestSuiteRunInterceptor, TestCaseRunI
         return $next($info->withAttribute(self::CONTEXT, $context));
     }
 
+    #[\Override]
     public function runTest(TestInfo $info, callable $next): TestResult
     {
         if ($this->unavailable !== null) {

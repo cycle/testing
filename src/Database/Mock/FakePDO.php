@@ -61,11 +61,18 @@ final class FakePDO implements PDOInterface
         return \array_column($this->executed, 'sql');
     }
 
+    #[\Override]
     public function prepare(string $query, array $options = []): PDOStatementInterface
     {
         return new FakePDOStatement($query, $this->record(...));
     }
 
+    /**
+     * @param mixed $statement
+     * @param mixed $mode
+     * @param mixed ...$fetch_mode_args
+     */
+    #[\Override]
     public function query($statement, $mode = \PDO::ATTR_DEFAULT_FETCH_MODE, ...$fetch_mode_args): PDOStatementInterface
     {
         $result = new FakePDOStatement((string) $statement, $this->record(...));
@@ -74,11 +81,13 @@ final class FakePDO implements PDOInterface
         return $result;
     }
 
+    #[\Override]
     public function exec(string $statement): int
     {
         return \count($this->record($statement, null));
     }
 
+    #[\Override]
     public function beginTransaction(): bool
     {
         $this->inTransaction = true;
@@ -86,6 +95,7 @@ final class FakePDO implements PDOInterface
         return true;
     }
 
+    #[\Override]
     public function commit(): bool
     {
         $this->inTransaction = false;
@@ -93,6 +103,7 @@ final class FakePDO implements PDOInterface
         return true;
     }
 
+    #[\Override]
     public function rollBack(): bool
     {
         $this->inTransaction = false;
@@ -100,16 +111,19 @@ final class FakePDO implements PDOInterface
         return true;
     }
 
+    #[\Override]
     public function inTransaction(): bool
     {
         return $this->inTransaction;
     }
 
+    #[\Override]
     public function lastInsertId(?string $name = null): string|false
     {
         return $this->lastInsertId;
     }
 
+    #[\Override]
     public function setAttribute(int $attribute, mixed $value): bool
     {
         $this->attributes[$attribute] = $value;
@@ -117,21 +131,25 @@ final class FakePDO implements PDOInterface
         return true;
     }
 
+    #[\Override]
     public function getAttribute(int $attribute): mixed
     {
         return $this->attributes[$attribute] ?? null;
     }
 
+    #[\Override]
     public function errorCode(): ?string
     {
         return null;
     }
 
+    #[\Override]
     public function errorInfo(): array
     {
         return ['00000', null, null];
     }
 
+    #[\Override]
     public function quote(string $string, int $type = \PDO::PARAM_STR): string
     {
         return "'" . \str_replace("'", "''", $string) . "'";

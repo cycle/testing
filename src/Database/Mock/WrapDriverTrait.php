@@ -18,11 +18,11 @@ trait WrapDriverTrait
     public int $disconnectCalls = 0;
     public int $exceptionOnTransactionBegin = 0;
 
-    /** @var \Closure(\PDOStatement $pdo, ?array $params): bool|null */
+    /** @var \Closure(\PDOStatement<*> $statement, ?array $params): bool|null */
     public ?\Closure $queryCallback = null;
 
     /**
-     * @param \Closure(\PDOStatement $pdo, ?array $params): bool $callback
+     * @param \Closure(\PDOStatement<*> $statement, ?array $params): bool $callback
      */
     public function setQueryCallback(\Closure $callback): void
     {
@@ -45,6 +45,7 @@ trait WrapDriverTrait
     protected function getPDO(): PDOInterface
     {
         $pdo = parent::getPDO();
+        \assert($pdo instanceof \PDO);
 
         return new TestPDO(
             pdo: $pdo,

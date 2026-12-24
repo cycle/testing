@@ -26,8 +26,9 @@ final class ClassList implements ClassesInterface
      * Untyped: spiral/tokenizer 2.x declares `$target` without a type.
      *
      * @param object|string|null $target
-     * @return array<class-string, \ReflectionClass>
+     * @return array<class-string, \ReflectionClass<object>>
      */
+    #[\Override]
     public function getClasses($target = null): array
     {
         $result = [];

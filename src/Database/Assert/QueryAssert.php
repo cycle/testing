@@ -72,7 +72,7 @@ final class QueryAssert
 
     private static function log(?QueryLog $log): QueryLog
     {
-        return $log ?? Current::$pool?->queryLog ?? throw new \LogicException(
+        return $log ?? Current::$pool->queryLog ?? throw new \LogicException(
             'No query log: run inside a database suite or pass one.',
         );
     }

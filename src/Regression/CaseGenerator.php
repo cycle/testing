@@ -77,7 +77,7 @@ final class CaseGenerator
      */
     public function generate(TemplateSet $set, string $dir, string $namespace, bool $force = false): array
     {
-        if (\is_dir($dir) && !$force && (\scandir($dir) ?: []) !== ['.', '..']) {
+        if (\is_dir($dir) && !$force && \scandir($dir) !== ['.', '..']) {
             throw new \RuntimeException("`{$dir}` already exists; pass --force to overwrite it.");
         }
 

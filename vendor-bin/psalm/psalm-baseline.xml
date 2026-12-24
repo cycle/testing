@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<files psalm-version="7.51.0@1d7a2a79319fbfdeece1f197088d4c3279c40254">
+  <file src="src/Config.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[[$path]]]></code>
+    </ArgumentTypeCoercion>
+  </file>
+  <file src="src/Database/Assert/SqlAssert.php">
+    <PossiblyInvalidCast>
+      <code><![CDATA[$actual]]></code>
+    </PossiblyInvalidCast>
+  </file>
+  <file src="src/Database/ConnectionPool.php">
+    <PossiblyFalseOperand>
+      <code><![CDATA[\json_encode($connectionOptions)]]></code>
+      <code><![CDATA[\json_encode($driverOptions)]]></code>
+    </PossiblyFalseOperand>
+    <PossiblyNullOperand>
+      <code><![CDATA[$driverClass]]></code>
+    </PossiblyNullOperand>
+  </file>
+  <file src="src/Database/DatabaseContext.php">
+    <PossiblyInvalidCast>
+      <code><![CDATA[$pdo->getAttribute(\PDO::ATTR_SERVER_VERSION)]]></code>
+    </PossiblyInvalidCast>
+  </file>
+  <file src="src/Database/Driver.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[$env->get('DB_MYSQL_DATABASE')]]></code>
+      <code><![CDATA[$env->get('DB_MYSQL_HOST')]]></code>
+      <code><![CDATA[$env->get('DB_MYSQL_PASSWORD')]]></code>
+      <code><![CDATA[$env->get('DB_MYSQL_USER')]]></code>
+      <code><![CDATA[$env->get('DB_POSTGRES_DATABASE')]]></code>
+      <code><![CDATA[$env->get('DB_POSTGRES_HOST')]]></code>
+      <code><![CDATA[$env->get('DB_POSTGRES_PASSWORD')]]></code>
+      <code><![CDATA[$env->get('DB_POSTGRES_USER')]]></code>
+      <code><![CDATA[$env->get('DB_SQLSERVER_DATABASE')]]></code>
+      <code><![CDATA[$env->get('DB_SQLSERVER_HOST')]]></code>
+      <code><![CDATA[$env->get('DB_SQLSERVER_PASSWORD')]]></code>
+      <code><![CDATA[$env->get('DB_SQLSERVER_USER')]]></code>
+      <code><![CDATA[(int) $env->get('DB_MYSQL_PORT')]]></code>
+      <code><![CDATA[(int) $env->get('DB_POSTGRES_PORT')]]></code>
+      <code><![CDATA[(int) $env->get('DB_SQLSERVER_PORT')]]></code>
+    </ArgumentTypeCoercion>
+  </file>
+  <file src="src/Database/Mock/TestPDOStatement.php">
+    <MixedArgument>
+      <code><![CDATA[\func_get_args()]]></code>
+      <code><![CDATA[\func_get_args()]]></code>
+      <code><![CDATA[\func_get_args()]]></code>
+      <code><![CDATA[\func_get_args()]]></code>
+      <code><![CDATA[\func_get_args()]]></code>
+      <code><![CDATA[\func_get_args()]]></code>
+    </MixedArgument>
+  </file>
+  <file src="src/Database/Schema/Purger.php">
+    <PossiblyNullArgument>
+      <code><![CDATA[$on]]></code>
+    </PossiblyNullArgument>
+  </file>
+  <file src="src/Database/Schema/TableBuilder.php">
+    <RiskyTruthyFalsyComparison>
+      <code><![CDATA[empty($pk)]]></code>
+    </RiskyTruthyFalsyComparison>
+  </file>
+  <file src="src/ORM/HeapIntegrity.php">
+    <MixedArgument>
+      <code><![CDATA[$entity]]></code>
+      <code><![CDATA[$parent]]></code>
+      <code><![CDATA[$parent]]></code>
+    </MixedArgument>
+    <MixedArrayOffset>
+      <code><![CDATA[$result[$field]]]></code>
+    </MixedArrayOffset>
+    <MixedAssignment>
+      <code><![CDATA[$entity]]></code>
+      <code><![CDATA[$field]]></code>
+      <code><![CDATA[$parent]]></code>
+      <code><![CDATA[$parent]]></code>
+      <code><![CDATA[$value]]></code>
+    </MixedAssignment>
+    <MixedReturnStatement>
+      <code><![CDATA[$relations[$name]]]></code>
+    </MixedReturnStatement>
+    <MixedReturnTypeCoercion>
+      <code><![CDATA[$result]]></code>
+      <code><![CDATA[array<string, true>]]></code>
+    </MixedReturnTypeCoercion>
+    <RawObjectIteration>
+      <code><![CDATA[$heap]]></code>
+    </RawObjectIteration>
+  </file>
+  <file src="src/ORM/Schema/ClassList.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[$target]]></code>
+    </ArgumentTypeCoercion>
+  </file>
+  <file src="src/Regression/CaseGenerator.php">
+    <LessSpecificReturnStatement>
+      <code><![CDATA[$issue]]></code>
+    </LessSpecificReturnStatement>
+    <MoreSpecificReturnType>
+      <code><![CDATA[non-empty-string]]></code>
+    </MoreSpecificReturnType>
+  </file>
+  <file src="src/Regression/Command.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[self::string($options, 'template', 'orm')]]></code>
+    </ArgumentTypeCoercion>
+  </file>
+  <file src="src/Regression/TemplateSet.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[$name]]></code>
+    </ArgumentTypeCoercion>
+    <LessSpecificReturnStatement>
+      <code><![CDATA[$files]]></code>
+    </LessSpecificReturnStatement>
+    <MoreSpecificReturnType>
+      <code><![CDATA[array<non-empty-string, non-empty-string>]]></code>
+    </MoreSpecificReturnType>
+    <RedundantCastGivenDocblockType>
+      <code><![CDATA[(string) (self::manifest($root, $name)['description'] ?? '')]]></code>
+    </RedundantCastGivenDocblockType>
+  </file>
+</files>

@@ -56,7 +56,7 @@ final class TemplateSet
     {
         $root ??= self::defaultRoot();
         $sets = [];
-        foreach (\scandir($root) ?: [] as $name) {
+        foreach (self::entries($root) as $name) {
             $name !== '.' && $name !== '..' && \is_dir("{$root}/{$name}") and $sets[] = self::load($name, $root);
         }
 
@@ -79,12 +79,22 @@ final class TemplateSet
         \is_dir("{$root}/{$name}") or throw new \InvalidArgumentException(\sprintf(
             'Unknown template `%s`; available: %s.',
             $name,
-            \implode(', ', \array_filter(\scandir($root) ?: [], static fn(string $d): bool => $d[0] !== '.')),
+            \implode(', ', \array_filter(self::entries($root), static fn(string $d): bool => $d[0] !== '.')),
         ));
         $file = "{$root}/{$name}/template.json";
 
         /** @var array{extends?: non-empty-string, description?: string} */
         return \is_file($file) ? \json_decode((string) \file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR) : [];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function entries(string $dir): array
+    {
+        $entries = \scandir($dir);
+
+        return $entries === false ? [] : $entries;
     }
 
     /**
