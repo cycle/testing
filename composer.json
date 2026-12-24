@@ -1,26 +1,29 @@
 {
     "name": "cycle/testing",
-    "description": "Shared Testo test harness for Cycle ORM packages: multi-driver suites, isolation, DB mocks",
-    "license": "MIT",
     "type": "library",
+    "description": "Shared Testo test harness for Cycle ORM packages: multi-driver suites, isolation, DB mocks",
     "keywords": [
         "cycle",
+        "cycle-orm",
         "orm",
         "database",
         "testing",
         "testo",
-        "dev"
+        "test-harness"
     ],
+    "homepage": "https://cycle-orm.dev",
+    "license": "MIT",
     "authors": [
         {
-            "name": "Aleksei Gagarin (roxblnfk)",
+            "name": "Aleksei Gagarin",
             "homepage": "https://github.com/roxblnfk"
         }
     ],
-    "homepage": "https://cycle-orm.dev",
     "support": {
         "issues": "https://github.com/cycle/testing/issues",
-        "source": "https://github.com/cycle/testing"
+        "source": "https://github.com/cycle/testing",
+        "docs": "https://cycle-orm.dev/docs",
+        "chat": "https://discord.gg/spiralphp"
     },
     "funding": [
         {
