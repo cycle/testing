@@ -31,6 +31,15 @@ final class QueryLogTest
         Assert::same($log->countReads() + $log->countWrites(), 0);
     }
 
+    public function queryFasterThanTheClockCounts(): void
+    {
+        $log = new QueryLog();
+        $log->info('SELECT * FROM t', ['elapsed' => 0.0]);
+        $log->info('INSERT INTO t VALUES (1)', ['elapsed' => 0.0]);
+
+        Assert::same([$log->countReads(), $log->countWrites()], [1, 1]);
+    }
+
     public function marksCountFromThemOn(): void
     {
         $log = new QueryLog();

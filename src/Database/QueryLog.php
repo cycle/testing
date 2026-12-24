@@ -40,7 +40,8 @@ final class QueryLog extends AbstractLogger
         $message = (string) $message;
         $this->forward?->log($level, $message . "\n", $context);
 
-        if (empty($context['elapsed'])) {
+        // A cached statement can run within one microtime() tick, so `elapsed` may be 0.0.
+        if (!\array_key_exists('elapsed', $context)) {
             return;
         }
 
