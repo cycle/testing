@@ -70,7 +70,9 @@ final class ConfigTest
 
     public function driverWithoutFoldersGetsNoSuite(): void
     {
-        $config = Config::forPackage('cycle/testing', root: \dirname(__DIR__, 2))
+        $root = $this->tempTree(['tests/Unit', 'tests/Feature/Common', 'tests/Feature/Postgres']);
+
+        $config = Config::forPackage('cycle/testing', root: $root)
             ->feature('tests/Feature', drivers: [Driver::MySQL], common: 'NoSuchFolder')
             ->unit('tests/Unit')
             ->build();

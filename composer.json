@@ -126,6 +126,10 @@
             "@putenv XDEBUG_MODE=coverage",
             "testo --suite=Unit --suite=Feature/SQLite --suite=Acceptance/SQLite --suite=Regression/SQLite --coverage"
         ],
+        "test:mariadb": [
+            "@putenv DB_DRIVERS=mariadb",
+            "testo --suite=Feature/MariaDB --suite=Acceptance/MariaDB --suite=Regression/MariaDB"
+        ],
         "test:mysql": "testo --suite=Feature/MySQL --suite=Acceptance/MySQL --suite=Regression/MySQL",
         "test:oracle": [
             "@putenv DB_DRIVERS=oracle",

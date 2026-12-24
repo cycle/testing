@@ -29,4 +29,10 @@ final class DriverFilterTest
         Assert::true($filter->allows(Driver::SQLite));
         Assert::false($filter->allows(Driver::SQLServer));
     }
+
+    public function mariadbIsNotMysqlForTheFilters(): void
+    {
+        Assert::false((new OnlyDriver(Driver::MySQL))->allows(Driver::MariaDB));
+        Assert::true((new ExceptDriver(Driver::MySQL))->allows(Driver::MariaDB));
+    }
 }

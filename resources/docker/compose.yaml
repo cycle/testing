@@ -1,5 +1,5 @@
 # Test databases for every Cycle package. From a consumer repo:
-#   docker compose -f vendor/cycle/testing/resources/docker/compose.yaml up -d --wait [mysql|postgres|sqlserver|oracle]
+#   docker compose -f vendor/cycle/testing/resources/docker/compose.yaml up -d --wait [mysql|mariadb|postgres|sqlserver|oracle]
 # Defaults come from the .env next to this file; exported DB_* variables override them.
 # `--wait` returns once the healthchecks pass, so no wait loop is needed.
 name: cycle-testing
@@ -17,6 +17,24 @@ services:
       - /var/lib/mysql
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  # Opt-in: `up` with no service names skips it; name it, or set COMPOSE_PROFILES=mariadb.
+  mariadb:
+    profiles: [mariadb]
+    image: ${DB_MARIADB_IMAGE}
+    command: ${DB_MARIADB_COMMAND}
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_MARIADB_PASSWORD}
+      MARIADB_DATABASE: ${DB_MARIADB_DATABASE}
+    ports:
+      - "${DB_MARIADB_PORT}:3306"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 3s
       timeout: 3s
       retries: 40

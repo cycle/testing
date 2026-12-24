@@ -1,6 +1,6 @@
 ---
 name: cycle-testing
-description: 'Tests of a Cycle ORM package (cycle/*) run on Testo through the cycle/testing harness. Use when writing, running or debugging such tests: anything under `tests/Unit`, `tests/Feature`, `tests/Acceptance` or `tests/Regression`, deciding where a new test goes, a per-driver failure (SQLite, MySQL, Postgres, SQLServer, Oracle), `testo.php`, the test databases in docker, or porting a PHPUnit test.'
+description: 'Tests of a Cycle ORM package (cycle/*) run on Testo through the cycle/testing harness. Use when writing, running or debugging such tests: anything under `tests/Unit`, `tests/Feature`, `tests/Acceptance` or `tests/Regression`, deciding where a new test goes, a per-driver failure (SQLite, MySQL, MariaDB, Postgres, SQLServer, Oracle), `testo.php`, the test databases in docker, or porting a PHPUnit test.'
 ---
 
 # Testing a Cycle package with cycle/testing
@@ -17,7 +17,7 @@ tests/
   Unit/                    suite "Unit": no database server, no IO
   Feature/                 suites "Feature/<Driver>"
     Common/                joins every Feature/<Driver> suite
-    SQLite/ MySQL/ Postgres/ SQLServer/ Oracle/   each joins only its own driver's suite
+    SQLite/ MySQL/ MariaDB/ Postgres/ SQLServer/ Oracle/   each joins only its own driver's suite
   Acceptance/              suites "Acceptance/<Driver>", same layout as Feature/
   Regression/              suites "Regression/<Driver>"
     Issue123/              one folder per reported issue; every folder joins every driver suite
@@ -50,10 +50,11 @@ composer db:up -- mysql                                       # shared compose, 
 vendor/bin/testo --suite=Feature/MySQL --filter=SelectTest::limit
 vendor/bin/testo --suite=Feature/MySQL --suite=Regression/MySQL   # --suite repeats; unknown names are ignored
 DB_DRIVERS=sqlite vendor/bin/testo                            # register only these driver suites
+DB_DRIVERS=mariadb vendor/bin/testo --suite=Feature/MariaDB    # MariaDB is opt-in; its server: composer db:up -- mariadb
 DB_DRIVERS=oracle vendor/bin/testo --suite=Feature/Oracle      # Oracle is opt-in; its server: composer db:up -- oracle
 ```
 
-The Oracle service sits in a compose profile, so `db:down` stops it only with `--profile "*"` (see the
+The MariaDB and Oracle services sit in compose profiles, so `db:down` stops them only with `--profile "*"` (see the
 harness README for the script).
 
 A driver whose server is down is checked once per suite and its tests are reported **skipped**. CI sets

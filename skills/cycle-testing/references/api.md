@@ -68,8 +68,10 @@ A variant of an in-memory SQLite driver is a separate, empty database.
 
 ## `Driver` enum
 
-`SQLite`, `MySQL`, `Postgres`, `SQLServer`, `Oracle` (values `sqlite`, `mysql`, `postgres`, `sqlserver`, `oracle`;
-Oracle is opt-in, see `DB_DRIVERS`).
+`SQLite`, `MySQL`, `MariaDB`, `Postgres`, `SQLServer`, `Oracle` (values `sqlite`, `mysql`, `mariadb`, `postgres`,
+`sqlserver`, `oracle`; MariaDB and Oracle are opt-in, see `DB_DRIVERS`). MariaDB runs the MySQL driver and quotes, and
+`pick()` gives it the `mysql` variant when it has none of its own; `#[OnlyDriver]` and `#[ExceptDriver]` match it
+exactly.
 `pick(default: …, <value>: …)`, `supports(Feature)`, `quote($id)`, `quotes()`, `config(?Env)`,
 `suiteName($kind)`, `wrapDriverClass()`. The `Database\Feature` enum (unrelated to the suite kind):
 `Returning`, `FullJoin`, `ForUpdate`, `Schemas`, `TransactionalDdl`.
@@ -100,7 +102,7 @@ The nearest level wins: method attributes over class attributes, a class over it
 
 | Variable | Default | Effect |
 |---|---|---|
-| `DB_DRIVERS` | `sqlite,mysql,postgres,sqlserver` | driver suites `Config` registers; add `oracle` for Oracle (`DB` is a deprecated alias) |
+| `DB_DRIVERS` | `sqlite,mysql,postgres,sqlserver` | driver suites `Config` registers; add `mariadb` or `oracle` for them (`DB` is a deprecated alias) |
 | `DB_REQUIRED` | `0` | `1`: unreachable database fails instead of skipping |
 | `DB_SQLITE_FILE` | empty (in-memory) | SQLite file for debugging |
 | `DB_<DRIVER>_{HOST,PORT,DATABASE,USER,PASSWORD,IMAGE}` | see `resources/docker/.env` | connection and docker image |

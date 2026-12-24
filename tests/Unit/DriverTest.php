@@ -31,6 +31,14 @@ final class DriverTest
         Assert::same(Driver::MySQL->pick(default: 'LIMIT', sqlserver: 'TOP'), 'LIMIT');
     }
 
+    public function mariadbFallsBackToTheMysqlVariant(): void
+    {
+        Assert::same(Driver::MariaDB->pick(default: 'A', mysql: 'B'), 'B');
+        Assert::same(Driver::MariaDB->pick(default: 'A', mysql: 'B', mariadb: 'C'), 'C');
+        Assert::same(Driver::MariaDB->pick(default: 'A', postgres: 'B'), 'A');
+        Assert::same(Driver::Postgres->pick(default: 'A', mysql: 'B'), 'A');
+    }
+
     public function pickWithoutVariantThrows(): never
     {
         Expect::exception(\LogicException::class);
@@ -46,6 +54,7 @@ final class DriverTest
     public function quotesLikeCompilers(): void
     {
         Assert::same(Driver::MySQL->quote('t'), '`t`');
+        Assert::same(Driver::MariaDB->quote('t'), '`t`');
         Assert::same(Driver::SQLServer->quote('t'), '[t]');
         Assert::same(Driver::Postgres->quote('t'), '"t"');
         Assert::same(Driver::Oracle->quote('t'), '"t"');
@@ -55,6 +64,7 @@ final class DriverTest
     {
         Assert::same(Driver::Postgres->suiteName('Feature'), 'Feature/Postgres');
         Assert::same(Driver::SQLServer->folder(), 'SQLServer');
+        Assert::same(Driver::MariaDB->suiteName('Feature'), 'Feature/MariaDB');
     }
 
     public function supportsFeatures(): void
@@ -74,7 +84,7 @@ final class DriverTest
         Assert::same($matrix, [
             'Returning' => ['sqlite', 'postgres', 'sqlserver', 'oracle'],
             'FullJoin' => ['postgres', 'sqlserver', 'oracle'],
-            'ForUpdate' => ['mysql', 'postgres', 'sqlserver', 'oracle'],
+            'ForUpdate' => ['mysql', 'mariadb', 'postgres', 'sqlserver', 'oracle'],
             'Schemas' => ['postgres', 'sqlserver'],
             'TransactionalDdl' => ['sqlite', 'postgres'],
         ]);
@@ -88,6 +98,7 @@ final class DriverTest
         Assert::instanceOf(Driver::SQLServer->config($env)->connection, SQLServerConnection::class);
         Assert::same(Driver::SQLite->wrapDriverClass(), SQLiteWrapDriver::class);
         Assert::same(Driver::MySQL->wrapDriverClass(), MySQLWrapDriver::class);
+        Assert::same(Driver::MariaDB->wrapDriverClass(), MySQLWrapDriver::class);
         Assert::same(Driver::Postgres->wrapDriverClass(), PostgresWrapDriver::class);
         Assert::same(Driver::SQLServer->wrapDriverClass(), SQLServerWrapDriver::class);
         Assert::same(Driver::Oracle->wrapDriverClass(), OracleWrapDriver::class);
@@ -109,6 +120,27 @@ final class DriverTest
         Assert::same($config->driver, MySQLWrapDriver::class);
         Assert::string($config->connection->getDsn())->contains('host=db');
         Assert::true($config->options['logInterpolatedQueries']);
+    }
+
+    public function mariadbConfigReadsItsOwnEnv(): void
+    {
+        $env = (new Env())->with([
+            'DB_MYSQL_HOST' => 'mysql-host',
+            'DB_MARIADB_HOST' => 'maria-host',
+            'DB_MARIADB_PORT' => '3307',
+            'DB_MARIADB_DATABASE' => 'm',
+            'DB_MYSQL_USER' => 'mysql-user',
+            'DB_MARIADB_USER' => 'maria-user',
+            'DB_MARIADB_PASSWORD' => 'maria-pass',
+        ]);
+
+        $config = Driver::MariaDB->config($env);
+
+        Assert::instanceOf($config, MySQLDriverConfig::class);
+        Assert::string($config->connection->getDsn())->contains('host=maria-host')->contains('port=3307')->contains('dbname=m');
+        Assert::same($config->connection->getUsername(), 'maria-user');
+        Assert::same($config->connection->getPassword(), 'maria-pass');
+        Assert::same($config->connection->getOptions()[\PDO::ATTR_TIMEOUT], (string) Driver::CONNECT_TIMEOUT);
     }
 
     public function oracleConfigReadsEnv(): void

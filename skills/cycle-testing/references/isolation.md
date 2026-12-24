@@ -2,7 +2,7 @@
 
 | Mode | Around each test | Fits |
 |---|---|---|
-| `Isolation::DropTables` (default) | after: drop every FK and table on every connection of the layout; in-memory SQLite is reconnected instead | tests that create their tables (DDL). MySQL, SQLServer and Oracle commit DDL implicitly, so a transaction cannot undo it. |
+| `Isolation::DropTables` (default) | after: drop every FK and table on every connection of the layout; in-memory SQLite is reconnected instead | tests that create their tables (DDL). MySQL, MariaDB, SQLServer and Oracle commit DDL implicitly, so a transaction cannot undo it. |
 | `Isolation::Transaction` | before: begin on every connection; after: roll back | a fixed schema created once by `prepare` |
 | `Isolation::None` | nothing | tests that assert no transaction is open, or leave no state |
 

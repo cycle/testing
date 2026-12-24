@@ -33,6 +33,7 @@ enum Driver: string
 {
     case SQLite = 'sqlite';
     case MySQL = 'mysql';
+    case MariaDB = 'mariadb';
     case Postgres = 'postgres';
     case SQLServer = 'sqlserver';
     case Oracle = 'oracle';
@@ -75,6 +76,7 @@ enum Driver: string
         $options = ['logInterpolatedQueries' => true];
         /** @var array<int, non-empty-string> $timeout PDO converts the value; the config's docblock is narrower. */
         $timeout = [\PDO::ATTR_TIMEOUT => (string) self::CONNECT_TIMEOUT];
+        $key = \strtoupper($this->value);
 
         $config = match ($this) {
             self::SQLite => new SQLiteDriverConfig(
@@ -83,14 +85,15 @@ enum Driver: string
                     : new FileConnectionConfig($env->get('DB_SQLITE_FILE')),
                 options: $options,
             ),
-            self::MySQL => new MySQLDriverConfig(
+            # MariaDB runs the MySQL driver against its own server.
+            self::MySQL, self::MariaDB => new MySQLDriverConfig(
                 connection: new MySQLConnection(
-                    database: $env->get('DB_MYSQL_DATABASE'),
-                    host: $env->get('DB_MYSQL_HOST'),
-                    port: (int) $env->get('DB_MYSQL_PORT'),
+                    database: $env->get("DB_{$key}_DATABASE"),
+                    host: $env->get("DB_{$key}_HOST"),
+                    port: (int) $env->get("DB_{$key}_PORT"),
                     charset: 'utf8mb4',
-                    user: $env->get('DB_MYSQL_USER'),
-                    password: $env->get('DB_MYSQL_PASSWORD'),
+                    user: $env->get("DB_{$key}_USER"),
+                    password: $env->get("DB_{$key}_PASSWORD"),
                     options: $timeout,
                 ),
                 options: $options,
@@ -144,7 +147,7 @@ enum Driver: string
     {
         return match ($this) {
             self::SQLite => SQLiteWrapDriver::class,
-            self::MySQL => MySQLWrapDriver::class,
+            self::MySQL, self::MariaDB => MySQLWrapDriver::class,
             self::Postgres => PostgresWrapDriver::class,
             self::SQLServer => SQLServerWrapDriver::class,
             self::Oracle => OracleWrapDriver::class,
@@ -154,7 +157,8 @@ enum Driver: string
     /**
      * Select a value for this driver by named argument: `pick(default: 'A', sqlserver: 'B')`.
      *
-     * Keys are driver values (`sqlite`, `mysql`, `postgres`, `sqlserver`, `oracle`) or `default`.
+     * Keys are driver values (`sqlite`, `mysql`, `mariadb`, `postgres`, `sqlserver`, `oracle`) or `default`. MariaDB
+     * falls back to the `mysql` variant, as it runs the same driver.
      *
      * @throws \LogicException When neither this driver's key nor `default` is given.
      */
@@ -168,6 +172,7 @@ enum Driver: string
 
         return match (true) {
             \array_key_exists($this->value, $variants) => $variants[$this->value],
+            $this === self::MariaDB && \array_key_exists(self::MySQL->value, $variants) => $variants[self::MySQL->value],
             \array_key_exists('default', $variants) => $variants['default'],
             default => throw new \LogicException(\sprintf('No variant for `%s` and no `default`.', $this->value)),
         };
@@ -184,7 +189,7 @@ enum Driver: string
     public function quotes(): array
     {
         return match ($this) {
-            self::MySQL => ['`', '`'],
+            self::MySQL, self::MariaDB => ['`', '`'],
             self::SQLServer => ['[', ']'],
             self::SQLite, self::Postgres, self::Oracle => ['"', '"'],
         };

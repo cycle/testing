@@ -56,7 +56,8 @@ final class DatabaseContext
     }
 
     /**
-     * The server version reported by PDO, e.g. `8.0.36` for MySQL.
+     * The server version reported by PDO, e.g. `8.0.36` for MySQL or `11.8.10-MariaDB-ubu2404` for MariaDB, which
+     * `version_compare()` ranks like a MySQL version: check the driver before comparing.
      */
     public function serverVersion(): string
     {
