@@ -43,16 +43,6 @@
       <code><![CDATA[(int) $env->get('DB_SQLSERVER_PORT')]]></code>
     </ArgumentTypeCoercion>
   </file>
-  <file src="src/Database/Mock/TestPDOStatement.php">
-    <MixedArgument>
-      <code><![CDATA[\func_get_args()]]></code>
-      <code><![CDATA[\func_get_args()]]></code>
-      <code><![CDATA[\func_get_args()]]></code>
-      <code><![CDATA[\func_get_args()]]></code>
-      <code><![CDATA[\func_get_args()]]></code>
-      <code><![CDATA[\func_get_args()]]></code>
-    </MixedArgument>
-  </file>
   <file src="src/Database/Schema/Purger.php">
     <PossiblyNullArgument>
       <code><![CDATA[$on]]></code>
