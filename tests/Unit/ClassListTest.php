@@ -28,4 +28,11 @@ final class ClassListTest
         Assert::same(\array_keys($list->getClasses(ShadowedParent::class)), [ShadowedParent::class, ShadowingEntity::class]);
         Assert::same(\array_keys($list->getClasses(ShadowingEntity::class)), [ShadowingEntity::class]);
     }
+
+    public function objectTargetStandsForItsClass(): void
+    {
+        $list = new ClassList(User::class, ShadowedParent::class, ShadowingEntity::class);
+
+        Assert::same(\array_keys($list->getClasses(new ShadowedParent())), [ShadowedParent::class, ShadowingEntity::class]);
+    }
 }
