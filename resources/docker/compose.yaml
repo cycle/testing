@@ -1,5 +1,5 @@
 # Test databases for every Cycle package. From a consumer repo:
-#   docker compose -f vendor/cycle/testing/resources/docker/compose.yaml up -d --wait [mysql|mariadb|postgres|sqlserver|oracle]
+#   docker compose -f vendor/cycle/testing/resources/docker/compose.yaml up -d --wait [mysql|mariadb|postgres|sqlserver|oracle|firebird]
 # Defaults come from the .env next to this file; exported DB_* variables override them.
 # `--wait` returns once the healthchecks pass, so no wait loop is needed.
 name: cycle-testing
@@ -86,3 +86,24 @@ services:
       timeout: 5s
       retries: 60
       start_period: 20s
+
+  # Opt-in: `up` with no service names skips it; name it, or set COMPOSE_PROFILES=firebird.
+  firebird:
+    profiles: [firebird]
+    image: ${DB_FIREBIRD_IMAGE}
+    environment:
+      FIREBIRD_ROOT_PASSWORD: ${DB_FIREBIRD_PASSWORD}
+      FIREBIRD_USER: ${DB_FIREBIRD_USER}
+      FIREBIRD_PASSWORD: ${DB_FIREBIRD_PASSWORD}
+      FIREBIRD_DATABASE: ${DB_FIREBIRD_DATABASE}
+      FIREBIRD_DATABASE_DEFAULT_CHARSET: UTF8
+    ports:
+      - "${DB_FIREBIRD_PORT}:3050"
+    tmpfs:
+      - /var/lib/firebird/data
+    healthcheck:
+      # The server listens before the image creates the database and the user: connect as the user.
+      test: ["CMD-SHELL", "echo 'SELECT 1 FROM RDB$$DATABASE;' | isql -q -u \"$$FIREBIRD_USER\" -p \"$$FIREBIRD_PASSWORD\" \"localhost:$$FIREBIRD_DATABASE\" > /dev/null"]
+      interval: 3s
+      timeout: 5s
+      retries: 40

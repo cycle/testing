@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Cycle\Testing\Database;
 
 use Cycle\Database\Config\DriverConfig;
+use Cycle\Database\Config\Firebird\TcpConnectionConfig as FirebirdConnection;
+use Cycle\Database\Config\FirebirdDriverConfig;
 use Cycle\Database\Config\MySQL\TcpConnectionConfig as MySQLConnection;
 use Cycle\Database\Config\MySQLDriverConfig;
 use Cycle\Database\Config\Oracle\TcpConnectionConfig as OracleConnection;
@@ -17,6 +19,7 @@ use Cycle\Database\Config\SQLiteDriverConfig;
 use Cycle\Database\Config\SQLServer\TcpConnectionConfig as SQLServerConnection;
 use Cycle\Database\Config\SQLServerDriverConfig;
 use Cycle\Database\Driver\DriverInterface;
+use Cycle\Testing\Database\Mock\FirebirdWrapDriver;
 use Cycle\Testing\Database\Mock\MySQLWrapDriver;
 use Cycle\Testing\Database\Mock\OracleWrapDriver;
 use Cycle\Testing\Database\Mock\PostgresWrapDriver;
@@ -37,10 +40,12 @@ enum Driver: string
     case Postgres = 'postgres';
     case SQLServer = 'sqlserver';
     case Oracle = 'oracle';
+    case Firebird = 'firebird';
 
     /**
      * Connection timeout in seconds; an unreachable server fails the availability probe within it. Oracle
-     * gets none: pdo_oci has no connect timeout, so a filtered host hangs for the client default.
+     * and Firebird get none: pdo_oci and pdo_firebird have no connect timeout, so a filtered host hangs for the
+     * client default.
      */
     public const CONNECT_TIMEOUT = 2;
 
@@ -68,7 +73,7 @@ enum Driver: string
      *
      * @param class-string<DriverInterface>|null $driverClass Replaces the default driver class,
      *        e.g. with a wrap driver.
-     * @return MySQLDriverConfig|PostgresDriverConfig|SQLServerDriverConfig|SQLiteDriverConfig|OracleDriverConfig
+     * @return MySQLDriverConfig|PostgresDriverConfig|SQLServerDriverConfig|SQLiteDriverConfig|OracleDriverConfig|FirebirdDriverConfig
      */
     public function config(?Env $env = null, ?string $driverClass = null): DriverConfig
     {
@@ -133,6 +138,16 @@ enum Driver: string
                 ),
                 options: $options,
             ) : throw new \LogicException('The Oracle driver needs a cycle/database release that ships it.'),
+            self::Firebird => \class_exists(FirebirdDriverConfig::class) ? new FirebirdDriverConfig(
+                connection: new FirebirdConnection(
+                    database: $env->get('DB_FIREBIRD_DATABASE'),
+                    host: $env->get('DB_FIREBIRD_HOST'),
+                    port: (int) $env->get('DB_FIREBIRD_PORT'),
+                    user: $env->get('DB_FIREBIRD_USER'),
+                    password: $env->get('DB_FIREBIRD_PASSWORD'),
+                ),
+                options: $options,
+            ) : throw new \LogicException('The Firebird driver needs a cycle/database release that ships it.'),
         };
 
         $driverClass === null or $config->driver = $driverClass;
@@ -151,6 +166,7 @@ enum Driver: string
             self::Postgres => PostgresWrapDriver::class,
             self::SQLServer => SQLServerWrapDriver::class,
             self::Oracle => OracleWrapDriver::class,
+            self::Firebird => FirebirdWrapDriver::class,
         };
     }
 
@@ -191,7 +207,7 @@ enum Driver: string
         return match ($this) {
             self::MySQL, self::MariaDB => ['`', '`'],
             self::SQLServer => ['[', ']'],
-            self::SQLite, self::Postgres, self::Oracle => ['"', '"'],
+            self::SQLite, self::Postgres, self::Oracle, self::Firebird => ['"', '"'],
         };
     }
 

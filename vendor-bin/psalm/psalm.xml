@@ -22,6 +22,7 @@
     </projectFiles>
     <stubs>
         <file name="vendor-bin/psalm/stubs/oracle.phpstub" />
+        <file name="vendor-bin/psalm/stubs/firebird.phpstub" />
     </stubs>
     <issueHandlers>
         <!-- Making public classes final would break BC for users who extend them -->

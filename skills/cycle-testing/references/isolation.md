@@ -41,3 +41,16 @@ per-test tables in `#[BeforeTest]`.
 ```
 
 A failing `prepare` marks every test of the suite skipped (or failed with `DB_REQUIRED=1`) with its message.
+
+## Firebird
+
+- `DropTables` drops every object of the user's, not only tables: triggers, views, packages, procedures,
+  functions, domains, sequences, exceptions, roles, collations. An object a dependency keeps is tried again in the
+  next pass. Procedures that call each other cannot be dropped: the purge fails at once and names them, and every
+  later run fails too until they are dropped by hand.
+- Firebird waits with no timeout to drop a table another connection still uses. Before each test and each purge
+  the harness makes every pooled connection let go of the tables it read. It cannot reach two things, and the next
+  purge hangs on either: a statement the test keeps after it ends (in a property or a static), and a connection
+  the test opens outside the pool. Free statements and close such connections in the test.
+- A table made inside a transaction takes no rows until it commits, so `Isolation::Transaction` does not fit a
+  test that creates its table; `Feature::TransactionalDdl` does not list Firebird.

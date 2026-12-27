@@ -179,6 +179,17 @@ final class QueryLogTest
         Assert::same($log->countReads(), 1);
     }
 
+    public function firebirdSystemTableQueriesAreNotCounted(): void
+    {
+        $log = new QueryLog();
+        foreach (['RDB$RELATIONS', 'RDB$RELATION_FIELDS', 'RDB$INDICES', 'RDB$RELATION_CONSTRAINTS'] as $table) {
+            $log->info("SELECT COUNT(*) FROM \"{$table}\" WHERE \"RDB\$RELATION_NAME\" = 'users'", ['elapsed' => 0.1]);
+        }
+        $log->info('SELECT 1 FROM RDB$DATABASE', ['elapsed' => 0.1]);
+
+        Assert::same($log->countReads(), 1);
+    }
+
     public function queryAssertOnRealDriver(): void
     {
         $log = new QueryLog();

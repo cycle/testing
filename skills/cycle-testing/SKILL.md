@@ -1,6 +1,6 @@
 ---
 name: cycle-testing
-description: 'Tests of a Cycle ORM package (cycle/*) run on Testo through the cycle/testing harness. Use when writing, running or debugging such tests: anything under `tests/Unit`, `tests/Feature`, `tests/Acceptance` or `tests/Regression`, deciding where a new test goes, a per-driver failure (SQLite, MySQL, MariaDB, Postgres, SQLServer, Oracle), `testo.php`, the test databases in docker, or porting a PHPUnit test.'
+description: 'Tests of a Cycle ORM package (cycle/*) run on Testo through the cycle/testing harness. Use when writing, running or debugging such tests: anything under `tests/Unit`, `tests/Feature`, `tests/Acceptance` or `tests/Regression`, deciding where a new test goes, a per-driver failure (SQLite, MySQL, MariaDB, Postgres, SQLServer, Oracle, Firebird), `testo.php`, the test databases in docker, or porting a PHPUnit test.'
 ---
 
 # Testing a Cycle package with cycle/testing
@@ -17,7 +17,7 @@ tests/
   Unit/                    suite "Unit": no database server, no IO
   Feature/                 suites "Feature/<Driver>"
     Common/                joins every Feature/<Driver> suite
-    SQLite/ MySQL/ MariaDB/ Postgres/ SQLServer/ Oracle/   each joins only its own driver's suite
+    SQLite/ MySQL/ MariaDB/ Postgres/ SQLServer/ Oracle/ Firebird/   each joins only its own driver's suite
   Acceptance/              suites "Acceptance/<Driver>", same layout as Feature/
   Regression/              suites "Regression/<Driver>"
     Issue123/              one folder per reported issue; every folder joins every driver suite
@@ -52,9 +52,10 @@ vendor/bin/testo --suite=Feature/MySQL --suite=Regression/MySQL   # --suite repe
 DB_DRIVERS=sqlite vendor/bin/testo                            # register only these driver suites
 DB_DRIVERS=mariadb vendor/bin/testo --suite=Feature/MariaDB    # MariaDB is opt-in; its server: composer db:up -- mariadb
 DB_DRIVERS=oracle vendor/bin/testo --suite=Feature/Oracle      # Oracle is opt-in; its server: composer db:up -- oracle
+DB_DRIVERS=firebird vendor/bin/testo --suite=Feature/Firebird  # Firebird is opt-in; its server: composer db:up -- firebird
 ```
 
-The MariaDB and Oracle services sit in compose profiles, so `db:down` stops them only with `--profile "*"` (see the
+The MariaDB, Oracle and Firebird services sit in compose profiles, so `db:down` stops them only with `--profile "*"` (see the
 harness README for the script).
 
 A driver whose server is down is checked once per suite and its tests are reported **skipped**. CI sets
@@ -143,7 +144,7 @@ method with `#[Isolate(Isolation::Transaction)]` or `#[Isolate(Isolation::None)]
 
 - [references/api.md](references/api.md) — every class a test touches: base classes, attributes, assertions,
   `Config`, env vars.
-- [references/isolation.md](references/isolation.md) — modes, ordering against hooks, seeding once per suite.
+- [references/isolation.md](references/isolation.md) — modes, ordering against hooks, seeding once per suite, Firebird purge limits.
 - [references/orm.md](references/orm.md) — `OrmTestCase`, `OrmPlugin`, the heap check, compiled schemas.
 - [references/mocks.md](references/mocks.md) — wrap drivers, `StubDriver`, `FakePDO`, Mockery, in-memory helpers,
   `SimpleContainer` (PSR-11).

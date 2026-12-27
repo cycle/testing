@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cycle\Testing\Tests\Unit;
 
+use Cycle\Database\Config\FirebirdDriverConfig;
 use Cycle\Database\Config\OracleDriverConfig;
 use Cycle\Database\Config\SQLite\FileConnectionConfig;
 use Cycle\Database\Config\SQLiteDriverConfig;
@@ -170,6 +171,21 @@ final class HarnessTest
             \class_exists(OracleDriverConfig::class)
                 ? 'Oracle at '
                 : 'Oracle is unavailable: The Oracle driver needs a cycle/database release',
+        );
+    }
+
+    public function firebirdWithoutItsDriverSkipsTheSuite(): void
+    {
+        $env = self::optional()->with(['DB_FIREBIRD_HOST' => '127.0.0.1', 'DB_FIREBIRD_PORT' => '1']);
+
+        $results = self::run(['Fixtures/HarnessSuite/Prepared'], [new DatabasePlugin(Driver::Firebird, env: $env)]);
+
+        $result = $results['PreparedCase::seesThePreparedRowsOnly'];
+        Assert::same($result->status, Status::Skipped);
+        Assert::string((string) $result->failure?->getMessage())->startsWith(
+            \class_exists(FirebirdDriverConfig::class)
+                ? 'Firebird at '
+                : 'Firebird is unavailable: The Firebird driver needs a cycle/database release',
         );
     }
 

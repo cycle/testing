@@ -71,7 +71,7 @@ tests/
   Unit/                    suite Unit: no database, no IO
   Feature/                 Feature/<Driver>: one feature against a real database (most tests)
     Common/                  joins every driver's suite
-    SQLite/ MySQL/ MariaDB/ Postgres/ SQLServer/ Oracle/   joins only its own driver's suite
+    SQLite/ MySQL/ MariaDB/ Postgres/ SQLServer/ Oracle/ Firebird/   joins only its own driver's suite
   Acceptance/              Acceptance/<Driver>: end-to-end scenarios through the public API; same layout
   Regression/              Regression/<Driver>: reproductions of reported issues
     Issue123/                test, entities and schema of one issue; runs on every driver
@@ -108,12 +108,13 @@ local variables, never in properties carried between tests.
 ## Running
 
 ```
-composer db:up                                            # all servers but MariaDB and Oracle; or: composer db:up -- mysql
+composer db:up                                            # all servers but MariaDB, Oracle and Firebird; or: composer db:up -- mysql
 vendor/bin/testo                                          # Unit + every default driver suite; down servers are skipped
 vendor/bin/testo --suite=Feature/Postgres --filter=SelectTest
 DB_DRIVERS=sqlite vendor/bin/testo                        # register only the SQLite suites
 DB_DRIVERS=mariadb vendor/bin/testo                       # MariaDB is opt-in: composer db:up -- mariadb first
 DB_DRIVERS=oracle vendor/bin/testo                        # Oracle is opt-in: composer db:up -- oracle first
+DB_DRIVERS=firebird vendor/bin/testo                      # Firebird is opt-in: composer db:up -- firebird first
 DB_REQUIRED=1 vendor/bin/testo --suite=Feature/MySQL --suite=Regression/MySQL   # CI: an unreachable server fails
 composer db:down
 ```
@@ -167,12 +168,13 @@ it and the harness reads connection defaults from it. Exported variables overrid
 | `DB_SQLSERVER_*` | `127.0.0.1:11433`, database `tempdb`, `SA`, image `mssql/server:2022-latest` |
 | `DB_MARIADB_*` | `127.0.0.1:13307`, database `spiral`, `root`, image `mariadb:11.8` |
 | `DB_ORACLE_*` | `127.0.0.1:11521`, service `FREEPDB1`, `spiral`, image `gvenzl/oracle-free:23-slim-faststart` |
+| `DB_FIREBIRD_*` | `127.0.0.1:13050`, database `/var/lib/firebird/data/spiral.fdb`, `spiral`, image `firebirdsql/firebird:5` |
 
-The password is `YourStrong!Passw0rd` for every server but Oracle (`YourStrongPassw0rd`).
+The password is `YourStrong!Passw0rd` for every server but Oracle and Firebird (`YourStrongPassw0rd`).
 
-MariaDB and Oracle are opt-in: add `mariadb` or `oracle` to `DB_DRIVERS`; `composer db:up` starts their services only
-when named, and `db:down` stops them through `--profile "*"`. MariaDB runs the MySQL driver of cycle/database with its
-own `<Kind>/MariaDB` suites: `#[OnlyDriver(Driver::MySQL)]`, `#[ExceptDriver(Driver::MySQL)]` and a `MySQL/` folder
+MariaDB, Oracle and Firebird are opt-in: add `mariadb`, `oracle` or `firebird` to `DB_DRIVERS`; `composer db:up` starts
+their services only when named, and `db:down` stops them through `--profile "*"`. MariaDB runs the MySQL driver of
+cycle/database with its own `<Kind>/MariaDB` suites: `#[OnlyDriver(Driver::MySQL)]`, `#[ExceptDriver(Driver::MySQL)]` and a `MySQL/` folder
 leave it out, so list `Driver::MariaDB` next to MySQL where both apply. `Driver::pick()` falls back to the `mysql`
 variant. In CI, add `"mariadb"` to the `drivers` input of the `cycle/gh-actions` Testo workflow and a
 `test:mariadb` script like this repository's.
@@ -180,6 +182,19 @@ variant. In CI, add `"mariadb"` to the `drivers` input of the `cycle/gh-actions`
 Oracle needs `pdo_oci` and a cycle/database release with the Oracle driver; without them its suites are skipped, or
 fail with `DB_REQUIRED=1`.
 `composer test:oracle` runs `Feature/Oracle` only: cycle/orm has no Oracle support.
+
+Firebird needs PHP 8.4+ with `pdo_firebird` and a cycle/database release with the Firebird driver; without them its
+suites are skipped, or fail with `DB_REQUIRED=1`. `composer test:firebird` runs `Feature/Firebird` only: cycle/orm has
+no Firebird support.
+
+Firebird does not drop a table that another connection still uses, and waits for it with no timeout. Before every test
+and before dropping tables the harness makes every pooled Firebird connection let go of the tables it read
+(`FirebirdDriver::releaseTables()`). It cannot reach a statement a test keeps after it ends, or a connection the test
+opened outside the pool: the next purge hangs on them, so close both within the test.
+
+Firebird has no `DROP … CASCADE`: the purge drops every object of the user's, from triggers, views and routines to
+tables, domains, sequences, roles and collations, and tries again in the next pass what a dependency kept. Procedures
+that call each other cannot be dropped: the purge fails at once and names them.
 
 A test's SQL goes to the Testo `query.sql` channel: it is printed with a failed test's output and kept for
 every test in the HTML report (`vendor/bin/testo --log-html`). The driver's notices (transactions, savepoints,

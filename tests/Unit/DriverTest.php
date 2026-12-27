@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cycle\Testing\Tests\Unit;
 
+use Cycle\Database\Config\FirebirdDriverConfig;
 use Cycle\Database\Config\MySQLDriverConfig;
 use Cycle\Database\Config\OracleDriverConfig;
 use Cycle\Database\Config\Postgres\TcpConnectionConfig as PostgresConnection;
@@ -13,6 +14,7 @@ use Cycle\Database\Config\SQLServer\TcpConnectionConfig as SQLServerConnection;
 use Cycle\Testing\Database\Driver;
 use Cycle\Testing\Database\Env;
 use Cycle\Testing\Database\Feature;
+use Cycle\Testing\Database\Mock\FirebirdWrapDriver;
 use Cycle\Testing\Database\Mock\MySQLWrapDriver;
 use Cycle\Testing\Database\Mock\OracleWrapDriver;
 use Cycle\Testing\Database\Mock\PostgresWrapDriver;
@@ -58,6 +60,7 @@ final class DriverTest
         Assert::same(Driver::SQLServer->quote('t'), '[t]');
         Assert::same(Driver::Postgres->quote('t'), '"t"');
         Assert::same(Driver::Oracle->quote('t'), '"t"');
+        Assert::same(Driver::Firebird->quote('t'), '"t"');
     }
 
     public function namesSuiteAndFolder(): void
@@ -82,9 +85,9 @@ final class DriverTest
         }
 
         Assert::same($matrix, [
-            'Returning' => ['sqlite', 'postgres', 'sqlserver', 'oracle'],
-            'FullJoin' => ['postgres', 'sqlserver', 'oracle'],
-            'ForUpdate' => ['mysql', 'mariadb', 'postgres', 'sqlserver', 'oracle'],
+            'Returning' => ['sqlite', 'postgres', 'sqlserver', 'oracle', 'firebird'],
+            'FullJoin' => ['postgres', 'sqlserver', 'oracle', 'firebird'],
+            'ForUpdate' => ['mysql', 'mariadb', 'postgres', 'sqlserver', 'oracle', 'firebird'],
             'Schemas' => ['postgres', 'sqlserver'],
             'TransactionalDdl' => ['sqlite', 'postgres'],
         ]);
@@ -102,6 +105,7 @@ final class DriverTest
         Assert::same(Driver::Postgres->wrapDriverClass(), PostgresWrapDriver::class);
         Assert::same(Driver::SQLServer->wrapDriverClass(), SQLServerWrapDriver::class);
         Assert::same(Driver::Oracle->wrapDriverClass(), OracleWrapDriver::class);
+        Assert::same(Driver::Firebird->wrapDriverClass(), FirebirdWrapDriver::class);
     }
 
     public function serverConnectionsTimeOutQuickly(): void
@@ -163,6 +167,28 @@ final class DriverTest
 
         Assert::instanceOf($config, OracleDriverConfig::class);
         Assert::string($config->connection->getDsn())->contains('//db:1522/FREE');
+    }
+
+    public function firebirdConfigReadsEnv(): void
+    {
+        $env = (new Env())->with([
+            'DB_FIREBIRD_DATABASE' => '/data/app.fdb',
+            'DB_FIREBIRD_HOST' => 'db',
+            'DB_FIREBIRD_PORT' => '3051',
+            'DB_FIREBIRD_USER' => 'u',
+            'DB_FIREBIRD_PASSWORD' => 'p',
+        ]);
+        if (!\class_exists(FirebirdDriverConfig::class)) {
+            # cycle/database ships its Firebird driver after this package's release.
+            Expect::exception(\LogicException::class)->withMessage(
+                'The Firebird driver needs a cycle/database release that ships it.',
+            );
+        }
+
+        $config = Driver::Firebird->config($env);
+
+        Assert::instanceOf($config, FirebirdDriverConfig::class);
+        Assert::string($config->connection->getDsn())->contains('dbname=db/3051:/data/app.fdb');
     }
 
     public function sqliteFileIsOptional(): void

@@ -126,6 +126,10 @@
             "@putenv XDEBUG_MODE=coverage",
             "testo --suite=Unit --suite=Feature/SQLite --suite=Acceptance/SQLite --suite=Regression/SQLite --coverage"
         ],
+        "test:firebird": [
+            "@putenv DB_DRIVERS=firebird",
+            "testo --suite=Feature/Firebird"
+        ],
         "test:mariadb": [
             "@putenv DB_DRIVERS=mariadb",
             "testo --suite=Feature/MariaDB --suite=Acceptance/MariaDB --suite=Regression/MariaDB"

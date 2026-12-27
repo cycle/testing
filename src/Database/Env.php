@@ -107,10 +107,10 @@ final class Env
         }
 
         if ($list === false) {
-            # MariaDB and Oracle are opt-in: few packages run their servers.
+            # MariaDB, Oracle and Firebird are opt-in: few packages run their servers.
             $defaults = \array_filter(
                 Driver::cases(),
-                static fn(Driver $d): bool => !\in_array($d, [Driver::MariaDB, Driver::Oracle], true),
+                static fn(Driver $d): bool => !\in_array($d, [Driver::MariaDB, Driver::Oracle, Driver::Firebird], true),
             );
             $list = $this->get('DB_DRIVERS', \implode(',', \array_column($defaults, 'value')));
         }
