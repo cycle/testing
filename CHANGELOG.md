@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/cycle/testing/compare/1.0.0...1.1.0) (2026-12-27)
+
+
+### Features
+
+* **database:** add the Firebird driver ([#43](https://github.com/cycle/testing/issues/43)) ([b284b4f](https://github.com/cycle/testing/commit/b284b4f4ad7277172eceb6ffd101bd54952c6761))
+
 ## [1.0.0](https://github.com/cycle/testing/compare/0.1.3...1.0.0) (2026-12-24)
 
 
