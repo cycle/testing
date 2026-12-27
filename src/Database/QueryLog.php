@@ -13,8 +13,8 @@ use Psr\Log\LogLevel;
  *
  * A message counts as a query only when its context carries `elapsed`, which the driver adds for executed
  * statements and not for transaction notices. `INSERT`, `UPDATE`, `DELETE` and `MERGE` (an upsert on SQLServer
- * and Oracle) are writes; everything else is a read, except the catalog introspection that the Postgres and
- * Oracle drivers run on their own.
+ * and Oracle, a per-row upsert on Firebird) are writes; everything else is a read, except the catalog introspection
+ * that the Postgres, Oracle and Firebird drivers run on their own.
  *
  * Messages are forwarded to {@see self::forwardTo()}: the harness sends queries to `query.sql/ct` and the
  * driver's notices (transactions, savepoints, insert IDs) to `query.sql/nt`, which attach them to the running
@@ -23,10 +23,11 @@ use Psr\Log\LogLevel;
  */
 final class QueryLog extends AbstractLogger
 {
-    /** Lowercase markers of the catalog queries the Postgres and Oracle drivers run on their own. */
+    /** Lowercase markers of the catalog queries the Postgres, Oracle and Firebird drivers run on their own. */
     private const INTROSPECTION = [
         'tc.constraint_name', 'pg_indexes', 'pg_constraint', 'information_schema', 'pg_class',
         '"user_tables"', '"user_tab_columns"', '"user_indexes"', '"user_constraints"',
+        '"rdb$relations"', '"rdb$relation_fields"', '"rdb$indices"', '"rdb$relation_constraints"',
     ];
 
     private int $reads = 0;

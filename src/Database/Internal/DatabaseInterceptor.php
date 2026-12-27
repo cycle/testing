@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cycle\Testing\Database\Internal;
 
 use Cycle\Database\Driver\DriverInterface;
+use Cycle\Database\Driver\Firebird\FirebirdDriver;
 use Cycle\Database\Driver\Oracle\OracleDriver;
 use Cycle\Database\Driver\Postgres\PostgresDriver;
 use Cycle\Testing\Database\Attribute\Isolate;
@@ -168,6 +169,19 @@ final class DatabaseInterceptor implements TestSuiteRunInterceptor, TestCaseRunI
         return \array_values($drivers);
     }
 
+    /**
+     * A connection the server dropped cannot let go of anything: it is closed, and the next query opens a new one.
+     */
+    private static function releaseFirebird(FirebirdDriver $driver): void
+    {
+        $driver->resetPrimaryKeys();
+        try {
+            $driver->releaseTables();
+        } catch (\Throwable) {
+            $driver->disconnect();
+        }
+    }
+
     private function probe(): ?string
     {
         try {
@@ -207,12 +221,18 @@ final class DatabaseInterceptor implements TestSuiteRunInterceptor, TestCaseRunI
         }
     }
 
+    /**
+     * Roll back every connection of the pool. A Firebird one also lets go of the tables it read, and of its
+     * cached primary keys: Firebird waits with no timeout to change a table another connection still holds.
+     */
     private function rollbackAll(): void
     {
         foreach ($this->pool->drivers() as $driver) {
             while ($driver->isConnected() && $driver->getTransactionLevel() > 0) {
                 $driver->rollbackTransaction();
             }
+
+            $driver instanceof FirebirdDriver and self::releaseFirebird($driver);
         }
     }
 

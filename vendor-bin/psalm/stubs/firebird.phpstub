@@ -1,0 +1,73 @@
+<?php
+
+// The Firebird driver of cycle/database, which waits for this package's release:
+// delete this file once composer.json requires a cycle/database that ships it.
+
+namespace Cycle\Database\Config\Firebird {
+    use Cycle\Database\Config\PDOConnectionConfig;
+    use Cycle\Database\Config\ProvidesSourceString;
+
+    abstract class ConnectionConfig extends PDOConnectionConfig
+    {
+        public function __construct(?string $user = null, ?string $password = null, array $options = []) {}
+    }
+
+    class TcpConnectionConfig extends ConnectionConfig implements ProvidesSourceString
+    {
+        public int $port;
+
+        public function __construct(
+            public string $database,
+            public string $host = 'localhost',
+            int|string $port = 3050,
+            public string $charset = 'UTF8',
+            public ?string $role = null,
+            ?string $user = null,
+            ?string $password = null,
+            array $options = [],
+        ) {}
+
+        public function getSourceString(): string {}
+    }
+}
+
+namespace Cycle\Database\Config {
+    use Cycle\Database\Config\Firebird\ConnectionConfig;
+    use Cycle\Database\Driver\Firebird\FirebirdDriver;
+
+    /**
+     * @template-extends DriverConfig<ConnectionConfig>
+     */
+    class FirebirdDriverConfig extends DriverConfig
+    {
+        public function __construct(
+            ConnectionConfig $connection,
+            string $driver = FirebirdDriver::class,
+            bool $reconnect = true,
+            string $timezone = 'UTC',
+            bool $queryCache = true,
+            bool $readonlySchema = false,
+            bool $readonly = false,
+            array $options = [],
+        ) {}
+    }
+}
+
+namespace Cycle\Database\Driver\Firebird {
+    use Cycle\Database\Config\DriverConfig;
+    use Cycle\Database\Driver\Driver;
+    use Cycle\Database\Exception\StatementException;
+
+    class FirebirdDriver extends Driver
+    {
+        public static function create(DriverConfig $config): static {}
+
+        public function getType(): string {}
+
+        public function resetPrimaryKeys(): void {}
+
+        public function releaseTables(): void {}
+
+        protected function mapException(\Throwable $exception, string $query): StatementException {}
+    }
+}

@@ -68,8 +68,9 @@ A variant of an in-memory SQLite driver is a separate, empty database.
 
 ## `Driver` enum
 
-`SQLite`, `MySQL`, `MariaDB`, `Postgres`, `SQLServer`, `Oracle` (values `sqlite`, `mysql`, `mariadb`, `postgres`,
-`sqlserver`, `oracle`; MariaDB and Oracle are opt-in, see `DB_DRIVERS`). MariaDB runs the MySQL driver and quotes, and
+`SQLite`, `MySQL`, `MariaDB`, `Postgres`, `SQLServer`, `Oracle`, `Firebird` (values `sqlite`, `mysql`, `mariadb`,
+`postgres`, `sqlserver`, `oracle`, `firebird`; MariaDB, Oracle and Firebird are opt-in, see `DB_DRIVERS`). MariaDB runs
+the MySQL driver and quotes, and
 `pick()` gives it the `mysql` variant when it has none of its own; `#[OnlyDriver]` and `#[ExceptDriver]` match it
 exactly.
 `pick(default: …, <value>: …)`, `supports(Feature)`, `quote($id)`, `quotes()`, `config(?Env)`,
@@ -94,7 +95,8 @@ The nearest level wins: method attributes over class attributes, a class over it
   `sameWithParameters($query, $sql, $params)`. Without a driver and outside a suite, quotes are stripped. On
   Oracle, an `AS` before any quoted alias is dropped from both sides (Oracle takes none before a table alias).
 - `QueryAssert::reads(1, fn)`, `writes(2, fn)`, `count($reads, $writes, fn)`, `none(fn)` — return the
-  callback's result. Writes are `INSERT`/`UPDATE`/`DELETE`/`MERGE`; Postgres and Oracle catalog queries are not counted.
+  callback's result. Writes are `INSERT`/`UPDATE`/`DELETE`/`MERGE`; Postgres, Oracle and Firebird catalog queries are not
+  counted. Firebird runs a multi-row insert or upsert as a statement per row, so it counts a write per row.
 - `SchemaAssert::sameAsInDb($schema)` — declared table equals the database's; `sameColumn`, `sameIndex`,
   `sameForeignKey`.
 
@@ -102,7 +104,7 @@ The nearest level wins: method attributes over class attributes, a class over it
 
 | Variable | Default | Effect |
 |---|---|---|
-| `DB_DRIVERS` | `sqlite,mysql,postgres,sqlserver` | driver suites `Config` registers; add `mariadb` or `oracle` for them (`DB` is a deprecated alias) |
+| `DB_DRIVERS` | `sqlite,mysql,postgres,sqlserver` | driver suites `Config` registers; add `mariadb`, `oracle` or `firebird` for them (`DB` is a deprecated alias) |
 | `DB_REQUIRED` | `0` | `1`: unreachable database fails instead of skipping |
 | `DB_SQLITE_FILE` | empty (in-memory) | SQLite file for debugging |
 | `DB_<DRIVER>_{HOST,PORT,DATABASE,USER,PASSWORD,IMAGE}` | see `resources/docker/.env` | connection and docker image |

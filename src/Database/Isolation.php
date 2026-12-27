@@ -21,7 +21,8 @@ enum Isolation
 
     /**
      * Begin a transaction on every database before the test and roll it back after. The schema and seed
-     * come from the plugin's `prepare` callback, which runs once per suite.
+     * come from the plugin's `prepare` callback, which runs once per suite. On Firebird a table the test
+     * makes takes no rows inside the transaction.
      */
     case Transaction;
 
