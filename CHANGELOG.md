@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.1](https://github.com/cycle/testing/compare/1.1.0...1.1.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **docker:** keep the data of Postgres 18+ images in memory too ([34dc7d3](https://github.com/cycle/testing/commit/34dc7d3f52a8e2ba5b39574d7ee3f1e66c0fce59))
+
+
+### Performance Improvements
+
+* **docker:** keep the SQL Server data in memory ([#46](https://github.com/cycle/testing/issues/46)) ([34dc7d3](https://github.com/cycle/testing/commit/34dc7d3f52a8e2ba5b39574d7ee3f1e66c0fce59))
+
 ## [1.1.0](https://github.com/cycle/testing/compare/1.0.0...1.1.0) (2026-12-27)
 
 
